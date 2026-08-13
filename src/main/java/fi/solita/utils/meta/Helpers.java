@@ -327,7 +327,7 @@ public abstract class Helpers {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<ExecutableElement> transform(Element source) {
-            return (Iterable<ExecutableElement>) filter(methods, Workaround.getEnclosedElementsDeclarationOrder(source));
+            return (Iterable<ExecutableElement>)(Object)filter(methods, Workaround.getEnclosedElementsDeclarationOrder(source));
         }
     };
     
@@ -335,7 +335,7 @@ public abstract class Helpers {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<ExecutableElement> transform(Element source) {
-            return (Iterable<ExecutableElement>)filter(constructors, Workaround.getEnclosedElementsDeclarationOrder(source));
+            return (Iterable<ExecutableElement>)(Object)filter(constructors, Workaround.getEnclosedElementsDeclarationOrder(source));
         }
     };
 
@@ -343,7 +343,7 @@ public abstract class Helpers {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<TypeElement> transform(Element source) {
-            return (Iterable<TypeElement>) filter(enums.or((classes.or(interfaces)).and(staticElements)), source.getEnclosedElements());
+            return (Iterable<TypeElement>)(Object)filter(enums.or((classes.or(interfaces)).and(staticElements)), source.getEnclosedElements());
         }
     };
     

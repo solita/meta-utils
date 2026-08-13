@@ -291,7 +291,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         long[] cumulativeGeneratorTimes = new long[generators.size()];
         Predicate<Element> acceptedElement = elementsToProcess(processingEnv.getMessager());
         @SuppressWarnings("unchecked")
-        List<TypeElement> elementsToProcess = newList((Iterable<TypeElement>)filter(acceptedElement, roundEnv.getRootElements()));
+        List<TypeElement> elementsToProcess = newList((Iterable<TypeElement>)(Object)filter(acceptedElement, roundEnv.getRootElements()));
         if (options.onlyPublicMembers()) {
             elementsToProcess = newList(filter(publicElement, elementsToProcess));
         }
