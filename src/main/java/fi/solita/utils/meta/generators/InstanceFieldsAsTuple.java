@@ -1,5 +1,14 @@
 package fi.solita.utils.meta.generators;
 
+import static fi.solita.utils.functional.Collections.emptyList;
+import static fi.solita.utils.functional.Collections.newList;
+import static fi.solita.utils.functional.Functional.filter;
+import static fi.solita.utils.functional.Functional.isEmpty;
+import static fi.solita.utils.functional.Functional.map;
+import static fi.solita.utils.functional.Functional.mkString;
+import static fi.solita.utils.functional.FunctionalA.concat;
+import static fi.solita.utils.functional.Option.Some;
+import static fi.solita.utils.functional.Predicates.not;
 import static fi.solita.utils.meta.Helpers.getPackageName;
 import static fi.solita.utils.meta.Helpers.padding;
 import static fi.solita.utils.meta.Helpers.privateElement;
@@ -8,15 +17,6 @@ import static fi.solita.utils.meta.Helpers.qualifiedName;
 import static fi.solita.utils.meta.Helpers.simpleName;
 import static fi.solita.utils.meta.Helpers.staticElements;
 import static fi.solita.utils.meta.Helpers.typeParameter2String;
-import static fi.solita.utils.functional.Collections.emptyList;
-import static fi.solita.utils.functional.Collections.newList;
-import static fi.solita.utils.functional.Functional.filter;
-import static fi.solita.utils.functional.Functional.isEmpty;
-import static fi.solita.utils.functional.Functional.map;
-import static fi.solita.utils.functional.Functional.mkString;
-import static fi.solita.utils.functional.Functional.concat;
-import static fi.solita.utils.functional.Option.Some;
-import static fi.solita.utils.functional.Predicates.not;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -25,13 +25,13 @@ import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.TypeElement;
 
+import fi.solita.utils.functional.Apply;
+import fi.solita.utils.functional.Function1;
+import fi.solita.utils.functional.Tuple;
+import fi.solita.utils.functional.Tuple3;
 import fi.solita.utils.meta.ForceMetadataGeneration;
 import fi.solita.utils.meta.Helpers;
 import fi.solita.utils.meta.Helpers.EnvDependent;
-import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Transformer;
-import fi.solita.utils.functional.Tuple;
-import fi.solita.utils.functional.Tuple3;
 
 public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Options>{
     
@@ -78,9 +78,9 @@ public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Optio
         
         final EnvDependent helper = new Helpers.EnvDependent(processingEnv);
         
-        List<Tuple3<String, String, Boolean>> fieldData = newList(map(new Transformer<Element,Tuple3<String,String,Boolean>>() {
+        List<Tuple3<String, String, Boolean>> fieldData = newList(map(new Apply<Element,Tuple3<String,String,Boolean>>() {
             @Override
-            public Tuple3<String,String,Boolean> transform(Element field) {
+            public Tuple3<String,String,Boolean> apply(Element field) {
                 f.apply((fi.solita.utils.meta.generators.InstanceFieldsAsFunctions.Options) options, helper, field);
                 String relevantTypeParamsString = isEmpty(f.relevantTypeParamsWithoutConstraints) ? "" : "<" + mkString(", ", f.relevantTypeParamsWithoutConstraints) + ">";
                 
@@ -96,16 +96,16 @@ public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Optio
         );
     }
     
-    static Transformer<Tuple3<String,String,Boolean>,String> getInvokation = new Transformer<Tuple3<String,String,Boolean>,String>() {
+    static Function1<Tuple3<String,String,Boolean>,String> getInvokation = new Function1<Tuple3<String,String,Boolean>,String>() {
         @Override
-        public String transform(Tuple3<String, String, Boolean> source) {
+        public String apply(Tuple3<String, String, Boolean> source) {
             return source._1 + (source._3 ? "()" : "");
         }
     };
             
-    static Transformer<Tuple3<String,String,Boolean>,String> getType = new Transformer<Tuple3<String,String,Boolean>,String>() {
+    static Apply<Tuple3<String,String,Boolean>,String> getType = new Apply<Tuple3<String,String,Boolean>,String>() {
         @Override
-        public String transform(Tuple3<String, String, Boolean> source) {
+        public String apply(Tuple3<String, String, Boolean> source) {
             return source._2;
         }
     };

@@ -14,7 +14,7 @@ import java.util.List;
 
 import fi.solita.utils.functional.Apply;
 import fi.solita.utils.functional.Option;
-import fi.solita.utils.functional.Predicate;
+import fi.solita.utils.functional.Pred;
 import fi.solita.utils.functional.lens.Builder;
 
 public abstract class MetaMembers {
@@ -44,9 +44,9 @@ public abstract class MetaMembers {
                     throw new RuntimeException(e);
                 }
             }
-        }, filter(new Predicate<Field>() {
+        }, filter(new Pred<Field>() {
             @Override
-            public boolean accept(Field candidate) {
+            public Boolean apply(Field candidate) {
                 return Modifier.isStatic(candidate.getModifiers()) && MetaMember.class.isAssignableFrom(candidate.getType());
             }
         }, metaClass.getDeclaredFields())));
@@ -61,9 +61,9 @@ public abstract class MetaMembers {
     }
     
     public static final <T,M extends MetaMember<T,?>> Option<M> resolveBeanProperty(Collection<M> candidates, final PropertyDescriptor t) {
-        return find(new Predicate<MetaMember<T,?>>() {
+        return find(new Pred<MetaMember<T,?>>() {
             @Override
-            public boolean accept(MetaMember<T, ?> candidate) {
+            public Boolean apply(MetaMember<T, ?> candidate) {
                 return candidate.getMember().equals(t.getReadMethod());
             }
         }, candidates);

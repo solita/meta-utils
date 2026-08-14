@@ -2,8 +2,6 @@ package fi.solita.utils.meta;
 
 import javax.annotation.processing.SupportedAnnotationTypes;
 import javax.annotation.processing.SupportedOptions;
-import javax.annotation.processing.SupportedSourceVersion;
-import javax.lang.model.SourceVersion;
 
 @SupportedAnnotationTypes("*")
 @SupportedOptions({"CommonMetadataProcessor2." + CommonMetadataProcessor.Options.enabled,
