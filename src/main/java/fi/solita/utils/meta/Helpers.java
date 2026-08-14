@@ -440,7 +440,7 @@ public abstract class Helpers {
     
     public static final Pred<Element> staticElements = new Pred<Element>() {
         @Override
-        public boolean test(Element candidate) {
+        public Boolean apply(Element candidate) {
             return candidate.getModifiers().contains(Modifier.STATIC);
         }
     };
