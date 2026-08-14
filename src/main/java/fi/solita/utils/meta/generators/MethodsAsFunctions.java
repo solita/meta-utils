@@ -16,7 +16,6 @@ import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.FunctionalM.groupBy;
 import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.functional.Predicates.not;
-import static fi.solita.utils.functional.Transformers.prepend;
 import static fi.solita.utils.meta.Helpers.allTypeParams;
 import static fi.solita.utils.meta.Helpers.allUsedTypeParameters;
 import static fi.solita.utils.meta.Helpers.boxedQualifiedName;
@@ -45,6 +44,7 @@ import static fi.solita.utils.meta.Helpers.simpleName;
 import static fi.solita.utils.meta.Helpers.staticElements;
 import static fi.solita.utils.meta.Helpers.typeParameter2String;
 import static fi.solita.utils.meta.Helpers.typeVariableReplacer;
+import static fi.solita.utils.meta.Helpers.prepend;
 import static fi.solita.utils.meta.generators.Content.EmptyLine;
 import static fi.solita.utils.meta.generators.Content.None;
 import static fi.solita.utils.meta.generators.Content.catchBlock;
@@ -69,7 +69,6 @@ import fi.solita.utils.functional.Function4;
 import fi.solita.utils.functional.Functional;
 import fi.solita.utils.functional.Pair;
 import fi.solita.utils.functional.Predicate;
-import fi.solita.utils.functional.Transformer;
 import fi.solita.utils.meta.ForceMetadataGeneration;
 import fi.solita.utils.meta.Helpers;
 
@@ -135,11 +134,11 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 List<? extends VariableElement> parameters = method.getParameters();
                 List<? extends TypeParameterElement> typeParameters = method.getTypeParameters();
                 
-                Transformer<String, String> doReplace = typeVariableReplacer(newList(subtract(allTypeParamsWithoutConstraints, relevantTypeParamsWithoutConstraints)));
+                Apply<String, String> doReplace = typeVariableReplacer(newList(subtract(allTypeParamsWithoutConstraints, relevantTypeParamsWithoutConstraints)));
                 
                 String modifiers = resolveVisibility(method) + "static final";
                 String methodName = method.getSimpleName().toString();
-                String returnType = doReplace.transform(resolveBoxedGenericType(method.getReturnType(), helper.elementUtils));
+                String returnType = doReplace.apply(resolveBoxedGenericType(method.getReturnType(), helper.elementUtils));
                 String returnTypeImported = importTypes(returnType);
                 List<String> argumentTypes = newList(map(boxedQualifiedName, parameters));
                 List<? extends TypeParameterElement> enclosingElementTypeParameters = enclosingElement.getTypeParameters();
@@ -157,7 +156,7 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 
                 int argCount = zeroArgInstanceMethod ? 1 : parameters.size(); // no-arg instance methods need $self parameter
                 
-                String enclosingElementGenericQualifiedName = doReplace.transform(needsTypeArguments
+                String enclosingElementGenericQualifiedName = doReplace.apply(needsTypeArguments
                         ? elementGenericQualifiedName(enclosingElement)
                         : enclosingElementQualifiedName + (enclosingElementTypeParameters.isEmpty() ? "" : "<" + mkString(", ", repeat("?", enclosingElementTypeParameters.size())) + ">"));
                 

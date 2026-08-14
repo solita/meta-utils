@@ -2,9 +2,9 @@ package fi.solita.utils.meta;
 
 import java.lang.reflect.Method;
 
-import fi.solita.utils.functional.Predicate;
+import fi.solita.utils.functional.Pred;
 
-public abstract class MetaMethodPredicate<T> extends Predicate<T> implements MetaMethod<T, Boolean> {
+public abstract class MetaMethodPredicate<T> implements Pred<T>, MetaMethod<T, Boolean> {
     private transient Method $r;
     private final Class<?> clazz;
     private final String name;
@@ -14,11 +14,6 @@ public abstract class MetaMethodPredicate<T> extends Predicate<T> implements Met
         this.clazz = clazz;
         this.name = name;
         this.argClasses = argClasses;
-    }
-    
-    @Override
-    public boolean accept(T candidate) {
-        return apply(candidate);
     }
     
     @Override

@@ -17,10 +17,10 @@ import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.functional.Predicates.matches;
 import static fi.solita.utils.functional.Predicates.not;
 import static fi.solita.utils.meta.Helpers.element2NestedClasses;
+import static fi.solita.utils.meta.Helpers.forcedElements;
+import static fi.solita.utils.meta.Helpers.generatedElements;
 import static fi.solita.utils.meta.Helpers.getPackageName;
 import static fi.solita.utils.meta.Helpers.nanosToMillis;
-import static fi.solita.utils.meta.Helpers.generatedElements;
-import static fi.solita.utils.meta.Helpers.forcedElements;
 import static fi.solita.utils.meta.Helpers.padding;
 import static fi.solita.utils.meta.Helpers.privateElement;
 import static fi.solita.utils.meta.Helpers.publicElement;
@@ -41,7 +41,6 @@ import javax.annotation.processing.Messager;
 import javax.annotation.processing.RoundEnvironment;
 import javax.annotation.processing.SupportedAnnotationTypes;
 import javax.annotation.processing.SupportedOptions;
-import javax.annotation.processing.SupportedSourceVersion;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ExecutableElement;
@@ -53,8 +52,8 @@ import fi.solita.utils.functional.Function;
 import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Option;
 import fi.solita.utils.functional.Pair;
+import fi.solita.utils.functional.Pred;
 import fi.solita.utils.functional.Predicate;
-import fi.solita.utils.functional.Transformer;
 import fi.solita.utils.meta.generators.ConstructorsAsFunctions;
 import fi.solita.utils.meta.generators.Content;
 import fi.solita.utils.meta.generators.Generator;
@@ -133,23 +132,23 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         return find(getClass().getSimpleName() + "." + option, options()).getOrElse(defaultIfNotFound);
     }
     
-    public Predicate<Element> elementsToProcess(final Messager msg) {
-        return new Predicate<Element>() {
+    public Pred<Element> elementsToProcess(final Messager msg) {
+        return new Pred<Element>() {
             @Override
-            public boolean accept(Element candidate) {
-                if (!Helpers.<Element>instanceOf(TypeElement.class).accept(candidate)) {
+            public Boolean apply(Element candidate) {
+                if (!Helpers.<Element>instanceOf(TypeElement.class).apply(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to not TypeElement: " + candidate.getSimpleName());
                     return false;
                 }
-                if (generatedElements.accept(candidate) && !forcedElements.accept(candidate)) {
+                if (generatedElements.apply(candidate) && !forcedElements.apply(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to being generated non-forced element: " + candidate.getSimpleName());
                     return false;
                 }
-                if (!includeAllByAnnotation.accept(candidate) && !withAnnotations(includesAnnotation(), true).accept(candidate)) {
+                if (!includeAllByAnnotation.apply(candidate) && !withAnnotations(includesAnnotation(), true).apply(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to not included by annotation: " + candidate.getSimpleName());
                     return false;
                 }
-                if (withAnnotations(excludesAnnotation(), true).accept(candidate)) {
+                if (withAnnotations(excludesAnnotation(), true).apply(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to being excluded by annotation: " + candidate.getSimpleName());
                     return false;
                 }
@@ -172,8 +171,8 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         };
     }
 
-    private final Predicate<Element> includeAllByAnnotation = new Predicate<Element>() {
-        public boolean accept(Element candidate) {
+    private final Pred<Element> includeAllByAnnotation = new Pred<Element>() {
+        public Boolean apply(Element candidate) {
             return includesAnnotation().isEmpty();
         };
     };
@@ -241,9 +240,9 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                        MethodsAsFunctions.instance);
     }
     
-    static final Transformer<Apply<TypeElement,Iterable<String>>, Apply<TypeElement,Pair<Long,List<String>>>> timed = new Transformer<Apply<TypeElement,Iterable<String>>, Apply<TypeElement,Pair<Long,List<String>>>>() {
+    static final Apply<Apply<TypeElement,Iterable<String>>, Apply<TypeElement,Pair<Long,List<String>>>> timed = new Apply<Apply<TypeElement,Iterable<String>>, Apply<TypeElement,Pair<Long,List<String>>>>() {
         @Override
-        public Apply<TypeElement, Pair<Long, List<String>>> transform(final Apply<TypeElement, Iterable<String>> source) {
+        public Apply<TypeElement, Pair<Long, List<String>>> apply(final Apply<TypeElement, Iterable<String>> source) {
             return new Function1<TypeElement, Pair<Long,List<String>>>() {
                 @Override
                 public Pair<Long, List<String>> apply(TypeElement t) {
@@ -289,7 +288,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         long rest = 0;
         long fileWriting = 0;
         long[] cumulativeGeneratorTimes = new long[generators.size()];
-        Predicate<Element> acceptedElement = elementsToProcess(processingEnv.getMessager());
+        Pred<Element> acceptedElement = elementsToProcess(processingEnv.getMessager());
         @SuppressWarnings("unchecked")
         List<TypeElement> elementsToProcess = newList((Iterable<TypeElement>)(Object)filter(acceptedElement, roundEnv.getRootElements()));
         if (options.onlyPublicMembers()) {
