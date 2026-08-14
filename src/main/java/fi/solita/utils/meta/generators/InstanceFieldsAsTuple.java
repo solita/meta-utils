@@ -8,7 +8,6 @@ import static fi.solita.utils.functional.Functional.map;
 import static fi.solita.utils.functional.Functional.mkString;
 import static fi.solita.utils.functional.FunctionalA.concat;
 import static fi.solita.utils.functional.Option.Some;
-import static fi.solita.utils.functional.Predicates.not;
 import static fi.solita.utils.meta.Helpers.getPackageName;
 import static fi.solita.utils.meta.Helpers.padding;
 import static fi.solita.utils.meta.Helpers.privateElement;
@@ -60,10 +59,10 @@ public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Optio
         if (options.onlyPublicMembers()) {
             elements = filter(publicElement, elements);
         } else if (!options.includePrivateMembers()) {
-            elements = filter(not(privateElement), elements);
+            elements = filter(privateElement.negate()::test, elements);
         }
         
-        List<Element> fieldsToInclude = newList(filter(not(staticElements), elements));
+        List<Element> fieldsToInclude = newList(filter(staticElements.negate()::test, elements));
         if (fieldsToInclude.size() > Tuple.class.getDeclaredClasses().length || fieldsToInclude.isEmpty()) {
             return emptyList();
         }

@@ -14,8 +14,6 @@ import static fi.solita.utils.functional.Functional.sequence;
 import static fi.solita.utils.functional.Functional.transpose;
 import static fi.solita.utils.functional.FunctionalM.find;
 import static fi.solita.utils.functional.Option.Some;
-import static fi.solita.utils.functional.Predicates.matches;
-import static fi.solita.utils.functional.Predicates.not;
 import static fi.solita.utils.meta.Helpers.element2NestedClasses;
 import static fi.solita.utils.meta.Helpers.forcedElements;
 import static fi.solita.utils.meta.Helpers.generatedElements;
@@ -153,11 +151,11 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                     return false;
                 }
                 String qname = qualifiedName.apply(candidate);
-                if (!matches(includesRegex()).accept(qname)) {
+                if (!includesRegex().matcher(qname).matches()) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to not maching includesRegex: " + candidate.getSimpleName());
                     return false;
                 }
-                if (matches(excludesRegex()).accept(qname)) {
+                if (excludesRegex().matcher(qname).matches()) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to matching excludesRegex: " + candidate.getSimpleName());
                     return false;
                 }
@@ -304,7 +302,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                 if (options.onlyPublicMembers()) {
                     nestedToProcess = newList(filter(publicElement, nestedToProcess));
                 } else if (!options.includePrivateMembers()) {
-                    nestedToProcess = filter(not(privateElement), nestedToProcess);
+                    nestedToProcess = filter(privateElement.negate()::test, nestedToProcess);
                 }
                 List<Pair<List<Long>, List<String>>> nestedData = newList(map(nestedDataProducer, filter(Predicate.of(Function.<Element,Boolean>constant(true)), nestedToProcess)));
                 long time3 = System.nanoTime();

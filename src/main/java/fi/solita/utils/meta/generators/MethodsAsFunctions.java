@@ -15,7 +15,6 @@ import static fi.solita.utils.functional.Functional.subtract;
 import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.FunctionalM.groupBy;
 import static fi.solita.utils.functional.Option.Some;
-import static fi.solita.utils.functional.Predicates.not;
 import static fi.solita.utils.meta.Helpers.allTypeParams;
 import static fi.solita.utils.meta.Helpers.allUsedTypeParameters;
 import static fi.solita.utils.meta.Helpers.boxedQualifiedName;
@@ -99,16 +98,16 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
         if (options.onlyPublicMembers()) {
             elements = filter(publicElement, elements);
         } else if (!options.includePrivateMembers()) {
-            elements = filter(not(privateElement), elements);
+            elements = filter(privateElement.negate()::test, elements);
         }
         
         Iterable<Element> processedFields = element2Fields.apply(source);
         if (options.onlyPublicMembers()) {
             processedFields = filter(publicElement, processedFields);
         } else if (!options.includePrivateMembers()) {
-            processedFields = filter(not(privateElement), processedFields);
+            processedFields = filter(privateElement.negate()::test, processedFields);
         }
-        processedFields = filter(not(staticElements), processedFields);
+        processedFields = filter(staticElements.negate()::test, processedFields);
       
         Iterable<List<ExecutableElement>> elementsByName = groupBy(simpleName, elements).values();
         Function1<Entry<Integer, ExecutableElement>, Iterable<String>> singleElementTransformer = executableElementGen.ap(new Helpers.EnvDependent(processingEnv), options, newSet(map(simpleName, processedFields)));

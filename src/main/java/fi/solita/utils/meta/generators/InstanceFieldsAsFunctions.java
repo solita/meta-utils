@@ -12,7 +12,6 @@ import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.FunctionalA.concat;
 import static fi.solita.utils.functional.FunctionalA.contains;
 import static fi.solita.utils.functional.Option.Some;
-import static fi.solita.utils.functional.Predicates.not;
 import static fi.solita.utils.meta.Helpers.element2Fields;
 import static fi.solita.utils.meta.Helpers.elementGenericQualifiedName;
 import static fi.solita.utils.meta.Helpers.hasNonQmarkGenerics;
@@ -79,10 +78,10 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
         if (options.onlyPublicMembers()) {
             elements = filter(publicElement, elements);
         } else if (!options.includePrivateMembers()) {
-            elements = filter(not(privateElement), elements);
+            elements = filter(privateElement.negate()::test, elements);
         }
       
-        return flatMap(variableElementGen.ap(options, new Helpers.EnvDependent(processingEnv)), filter(not(staticElements), elements));
+        return flatMap(variableElementGen.ap(options, new Helpers.EnvDependent(processingEnv)), filter(staticElements.negate()::test, elements));
     }
     
     static final Apply<String,Pattern> toReplacePattern = new Apply<String,Pattern>() {

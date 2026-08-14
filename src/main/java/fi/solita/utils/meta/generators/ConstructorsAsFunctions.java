@@ -11,7 +11,6 @@ import static fi.solita.utils.functional.Functional.mkString;
 import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.Functional.zipWithIndex;
 import static fi.solita.utils.functional.Option.Some;
-import static fi.solita.utils.functional.Predicates.not;
 import static fi.solita.utils.meta.Helpers.boxedQualifiedName;
 import static fi.solita.utils.meta.Helpers.element2Constructors;
 import static fi.solita.utils.meta.Helpers.elementGenericQualifiedName;
@@ -81,7 +80,7 @@ public class ConstructorsAsFunctions extends Generator<ConstructorsAsFunctions.O
         if (options.onlyPublicMembers()) {
             elements = filter(publicElement, elements);
         } else if (!options.includePrivateMembers()) {
-            elements = filter(not(privateElement), elements);
+            elements = filter(privateElement.negate()::test, elements);
         }
         
         Function1<Entry<Integer, ExecutableElement>, Iterable<String>> singleElementTransformer = constructorGen.ap(new Helpers.EnvDependent(processingEnv), options);

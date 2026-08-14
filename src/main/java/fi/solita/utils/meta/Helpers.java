@@ -14,7 +14,6 @@ import static fi.solita.utils.functional.Functional.reduce;
 import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.FunctionalC.reverse;
 import static fi.solita.utils.functional.FunctionalM.groupBy;
-import static fi.solita.utils.functional.Predicates.not;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -23,6 +22,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -346,7 +346,7 @@ public abstract class Helpers {
             return (Iterable<TypeElement>)(Object)filter(new Pred<Element>() {
                 @Override
                 public Boolean apply(Element t) {
-                    return enums.apply(t) || (classes.apply(t) || interfaces.apply(t)) && staticElements.apply(t);
+                    return enums.apply(t) || (classes.apply(t) || interfaces.apply(t)) && staticElements.test(t);
                 }
             }, source.getEnclosedElements());
         }
@@ -438,9 +438,9 @@ public abstract class Helpers {
         }
     };
     
-    public static final Pred<Element> staticElements = new Pred<Element>() {
+    public static final Predicate<Element> staticElements = new Predicate<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getModifiers().contains(Modifier.STATIC);
         }
     };
@@ -476,7 +476,7 @@ public abstract class Helpers {
     }
     
     public static final boolean isInstanceMethod(Element e) {
-        return e.getKind() == ElementKind.METHOD && !staticElements.apply(e);
+        return e.getKind() == ElementKind.METHOD && !staticElements.test(e);
     }
     
     public static final Pred<Element> publicElement = new Pred<Element>() {
@@ -486,9 +486,9 @@ public abstract class Helpers {
         }
     };
     
-    public static final Pred<Element> privateElement = new Pred<Element>() {
+    public static final Predicate<Element> privateElement = new Predicate<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getModifiers().contains(Modifier.PRIVATE);
         }
     };
@@ -559,7 +559,7 @@ public abstract class Helpers {
         }
         
         public final boolean throwsCheckedExceptions(ExecutableElement e) {
-            return exists(not(uncheckedExceptions), e.getThrownTypes());
+            return exists(uncheckedExceptions.negate()::test, e.getThrownTypes());
         }
         
         public final Iterable<? extends TypeMirror> ancestorsInheriting(TypeMirror type, final Class<?> clazz) {
@@ -590,7 +590,7 @@ public abstract class Helpers {
     
     public static final Iterable<? extends TypeParameterElement> allTypeParams(ExecutableElement e) {
         List<? extends TypeParameterElement> typeParameters = e.getTypeParameters();
-        if (staticElements.apply(e)) {
+        if (staticElements.test(e)) {
             return typeParameters;
         }
         final Set<String> typeParameterNames = newSet(map(simpleName, typeParameters));
@@ -608,7 +608,7 @@ public abstract class Helpers {
      */
     public static final Iterable<? extends TypeParameterElement> relevantTypeParams(ExecutableElement e) {
         List<? extends TypeParameterElement> typeParameters = e.getTypeParameters();
-        if (staticElements.apply(e)) {
+        if (staticElements.test(e)) {
             return typeParameters;
         }
         

@@ -23,8 +23,6 @@ import static fi.solita.utils.functional.Functional.transpose;
 import static fi.solita.utils.functional.FunctionalA.concat;
 import static fi.solita.utils.functional.Option.None;
 import static fi.solita.utils.functional.Option.Some;
-import static fi.solita.utils.functional.Predicates.equalTo;
-import static fi.solita.utils.functional.Predicates.not;
 
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
@@ -145,7 +143,7 @@ public abstract class Content {
             if (options.onlyPublicMembers()) {
                 nestedToProcess = filter(publicElement, nestedToProcess);
             } else if (!options.includePrivateMembers()) {
-                nestedToProcess = filter(not(privateElement), nestedToProcess);
+                nestedToProcess = filter(privateElement.negate()::test, nestedToProcess);
             }
             List<Pair<List<Long>, List<String>>> nestedData = newList(map(withNestedClasses.ap(options, generatedClassNamePattern, predicate, generators), filter(predicate, nestedToProcess)));
             
@@ -158,7 +156,7 @@ public abstract class Content {
             
             Iterable<String> warnings = source.getAnnotation(SuppressWarnings.class) == null
                 ? Collections.<String>emptyList()
-                : filter(not(equalTo("unused")), source.getAnnotation(SuppressWarnings.class).value());
+                : filter(x -> !x.equals("unused"), source.getAnnotation(SuppressWarnings.class).value());
             
             List<String> allContents = newList(concat(
                           isEmpty(warnings)

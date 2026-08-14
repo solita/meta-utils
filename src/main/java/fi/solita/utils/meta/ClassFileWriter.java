@@ -5,8 +5,6 @@ import static fi.solita.utils.functional.Collections.newMutableMap;
 import static fi.solita.utils.functional.Collections.newSet;
 import static fi.solita.utils.functional.Functional.mkString;
 import static fi.solita.utils.functional.FunctionalC.takeWhile;
-import static fi.solita.utils.functional.Predicates.equalTo;
-import static fi.solita.utils.functional.Predicates.not;
 
 import java.io.Serializable;
 import java.io.Writer;
@@ -36,8 +34,8 @@ public class ClassFileWriter {
             Matcher m = IMPORTS.matcher(line);
             while (m.find()) {
                 String fullyQualifiedName = m.group(1).replaceAll("[$]", ".");
-                String importClauseName = takeWhile(not(equalTo('$')), m.group(1));
-                String simpleName = takeWhile(not(equalTo('$')), m.group(3));
+                String importClauseName = takeWhile(x -> !x.equals('$'), m.group(1));
+                String simpleName = takeWhile(x -> !x.equals('$'), m.group(3));
                 String importName = m.group(3).replaceAll("[$]", ".");
                 String alreadyImported = toImport.get(simpleName);
                 if (alreadyImported == null || alreadyImported.equals(importClauseName)) {
