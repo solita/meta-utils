@@ -121,7 +121,7 @@ public abstract class Helpers {
         return boxed.apply(typeStr);
     }
     
-    public static final Apply<String,String> replaceTypeVarWithObject = new Apply<String,String>() {
+    public static final Function1<String,String> replaceTypeVarWithObject = new Function1<String,String>() {
         @Override
         public String apply(String source) {
             if (source.indexOf('.') == -1) {
@@ -131,7 +131,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<TypeParameterElement,String> typeParameter2String = new Apply<TypeParameterElement,String>() {
+    public static final Function1<TypeParameterElement,String> typeParameter2String = new Function1<TypeParameterElement,String>() {
         @Override
         public String apply(TypeParameterElement source) {
             String bound = Functional.mkString(" & ", map(typeMirror2GenericQualifiedName, source.getBounds())).toString();
@@ -139,7 +139,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<TypeMirror, String> typeMirror2GenericQualifiedName = new Apply<TypeMirror,String>() {
+    public static final Function1<TypeMirror, String> typeMirror2GenericQualifiedName = new Function1<TypeMirror,String>() {
         private final SimpleTypeVisitor6<List<? extends TypeMirror>, Object> visitor = new SimpleTypeVisitor6<List<? extends TypeMirror>, Object>() {
             @Override
             public List<? extends TypeMirror> visitDeclared(DeclaredType t, Object p) {
@@ -177,7 +177,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<TypeMirror, String> typeMirror2QualifiedName = new Apply<TypeMirror, String>() {
+    public static final Function1<TypeMirror, String> typeMirror2QualifiedName = new Function1<TypeMirror, String>() {
         private final SimpleTypeVisitor6<String, Object> visitor = new SimpleTypeVisitor6<String, Object>() {
             @Override
             public String visitDeclared(DeclaredType t, Object p) {
@@ -216,28 +216,28 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<Element, ElementKind> kind = new Apply<Element, ElementKind>() {
+    public static final Function1<Element, ElementKind> kind = new Function1<Element, ElementKind>() {
         @Override
         public ElementKind apply(Element source) {
             return source.getKind();
         }
     };
     
-    public static final Apply<Element, TypeMirror> type = new Apply<Element, TypeMirror>() {
+    public static final Function1<Element, TypeMirror> type = new Function1<Element, TypeMirror>() {
         @Override
         public TypeMirror apply(Element source) {
             return source.asType();
         }
     };
     
-    public static final Apply<ExecutableElement, List<? extends VariableElement>> parameters = new Apply<ExecutableElement, List<? extends VariableElement>>() {
+    public static final Function1<ExecutableElement, List<? extends VariableElement>> parameters = new Function1<ExecutableElement, List<? extends VariableElement>>() {
         @Override
         public List<? extends VariableElement> apply(ExecutableElement source) {
             return source.getParameters();
         }
     };
     
-    public static final Apply<Element, Element> enclosingElement = new Apply<Element, Element>() {
+    public static final Function1<Element, Element> enclosingElement = new Function1<Element, Element>() {
         @Override
         public Element apply(Element source) {
             return source.getEnclosingElement();
@@ -307,7 +307,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<Element, Iterable<Element>> element2Fields = new Apply<Element, Iterable<Element>>() {
+    public static final Function1<Element, Iterable<Element>> element2Fields = new Function1<Element, Iterable<Element>>() {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<Element> apply(Element source) {
@@ -315,7 +315,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<Element, Iterable<Element>> element2RecordComponents = new Apply<Element, Iterable<Element>>() {
+    public static final Function1<Element, Iterable<Element>> element2RecordComponents = new Function1<Element, Iterable<Element>>() {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<Element> apply(Element source) {
@@ -323,7 +323,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<Element, Iterable<ExecutableElement>> element2Methods = new Apply<Element, Iterable<ExecutableElement>>() {
+    public static final Function1<Element, Iterable<ExecutableElement>> element2Methods = new Function1<Element, Iterable<ExecutableElement>>() {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<ExecutableElement> apply(Element source) {
@@ -331,7 +331,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<Element, Iterable<ExecutableElement>> element2Constructors = new Apply<Element, Iterable<ExecutableElement>>() {
+    public static final Function1<Element, Iterable<ExecutableElement>> element2Constructors = new Function1<Element, Iterable<ExecutableElement>>() {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<ExecutableElement> apply(Element source) {
@@ -339,20 +339,20 @@ public abstract class Helpers {
         }
     };
 
-    public static final Apply<Element, Iterable<TypeElement>> element2NestedClasses = new Apply<Element, Iterable<TypeElement>>() {
+    public static final Function1<Element, Iterable<TypeElement>> element2NestedClasses = new Function1<Element, Iterable<TypeElement>>() {
         @SuppressWarnings("unchecked")
         @Override
         public Iterable<TypeElement> apply(Element source) {
             return (Iterable<TypeElement>)(Object)filter(new Pred<Element>() {
                 @Override
                 public Boolean apply(Element t) {
-                    return enums.apply(t) || (classes.apply(t) || interfaces.apply(t)) && staticElements.test(t);
+                    return enums.apply(t) || (classes.apply(t) || interfaces.apply(t)) && staticElements.apply(t);
                 }
             }, source.getEnclosedElements());
         }
     };
     
-    public static final Apply<String, String> boxed = new Apply<String, String>() {
+    public static final Function1<String, String> boxed = new Function1<String, String>() {
         @Override
         public String apply(String source) {
             if (source.equals("int")) {
@@ -438,7 +438,7 @@ public abstract class Helpers {
         }
     };
     
-    public static final Predicate<Element> staticElements = new Predicate<Element>() {
+    public static final Pred<Element> staticElements = new Pred<Element>() {
         @Override
         public boolean test(Element candidate) {
             return candidate.getModifiers().contains(Modifier.STATIC);
@@ -476,7 +476,7 @@ public abstract class Helpers {
     }
     
     public static final boolean isInstanceMethod(Element e) {
-        return e.getKind() == ElementKind.METHOD && !staticElements.test(e);
+        return e.getKind() == ElementKind.METHOD && !staticElements.apply(e);
     }
     
     public static final Pred<Element> publicElement = new Pred<Element>() {
@@ -486,9 +486,9 @@ public abstract class Helpers {
         }
     };
     
-    public static final Predicate<Element> privateElement = new Predicate<Element>() {
+    public static final Pred<Element> privateElement = new Pred<Element>() {
         @Override
-        public boolean test(Element candidate) {
+        public Boolean apply(Element candidate) {
             return candidate.getModifiers().contains(Modifier.PRIVATE);
         }
     };
@@ -572,7 +572,7 @@ public abstract class Helpers {
         }
     }
     
-    public static final Apply<Long,Long> nanosToMillis = new Apply<Long,Long>() {
+    public static final Function1<Long,Long> nanosToMillis = new Function1<Long,Long>() {
         @Override
         public Long apply(Long source) {
             return source/1000/1000;
@@ -590,7 +590,7 @@ public abstract class Helpers {
     
     public static final Iterable<? extends TypeParameterElement> allTypeParams(ExecutableElement e) {
         List<? extends TypeParameterElement> typeParameters = e.getTypeParameters();
-        if (staticElements.test(e)) {
+        if (staticElements.apply(e)) {
             return typeParameters;
         }
         final Set<String> typeParameterNames = newSet(map(simpleName, typeParameters));
@@ -608,7 +608,7 @@ public abstract class Helpers {
      */
     public static final Iterable<? extends TypeParameterElement> relevantTypeParams(ExecutableElement e) {
         List<? extends TypeParameterElement> typeParameters = e.getTypeParameters();
-        if (staticElements.test(e)) {
+        if (staticElements.apply(e)) {
             return typeParameters;
         }
         
@@ -863,8 +863,8 @@ public abstract class Helpers {
         };
     }
     
-    public static final <LEFT> Apply<Map.Entry<? extends LEFT, ?>, LEFT> left() {
-        return new Apply<Map.Entry<? extends LEFT, ?>, LEFT>() {
+    public static final <LEFT> Function1<Map.Entry<? extends LEFT, ?>, LEFT> left() {
+        return new Function1<Map.Entry<? extends LEFT, ?>, LEFT>() {
             @Override
             public LEFT apply(Map.Entry<? extends LEFT, ?> source) {
                 return source.getKey();
@@ -872,8 +872,8 @@ public abstract class Helpers {
         };
     }
 
-    public static final <RIGHT> Apply<Map.Entry<?, ? extends RIGHT>, RIGHT> right() {
-        return new Apply<Map.Entry<?, ? extends RIGHT>, RIGHT>() {
+    public static final <RIGHT> Function1<Map.Entry<?, ? extends RIGHT>, RIGHT> right() {
+        return new Function1<Map.Entry<?, ? extends RIGHT>, RIGHT>() {
             @Override
             public RIGHT apply(Map.Entry<?, ? extends RIGHT> source) {
                 return source.getValue();
@@ -888,14 +888,14 @@ public abstract class Helpers {
         }
     };
     
-    public static final Apply<Tuple2<?,?>, String> joinWithSpace = new Apply<Tuple2<?,?>,String>() {
+    public static final Function1<Tuple2<?,?>, String> joinWithSpace = new Function1<Tuple2<?,?>,String>() {
         @Override
         public String apply(Tuple2<?,?> source) {
             return source._1.toString() + " " + source._2.toString();
         }
     };
     
-    public static final Apply<Object,String> toString = new Apply<Object,String>() {
+    public static final Function1<Object,String> toString = new Function1<Object,String>() {
         @Override
         public String apply(Object source) {
             return source.toString();
@@ -922,8 +922,8 @@ public abstract class Helpers {
     
     private static final Map<String,Pattern> patternCacheForTypeVariableReplacer = newMutableMap();
 
-    public static final Apply<String, String> typeVariableReplacer(final List<String> toReplace) {
-        return new Apply<String,String>() {
+    public static final Function1<String, String> typeVariableReplacer(final List<String> toReplace) {
+        return new Function1<String,String>() {
             @Override
             public String apply(String candidate) {
                 for (String r: toReplace) {
@@ -939,7 +939,7 @@ public abstract class Helpers {
         };
     }
 
-    public static final Apply<Iterable<Long>,Long> iterableSum = new Apply<Iterable<Long>,Long>() {
+    public static final Function1<Iterable<Long>,Long> iterableSum = new Function1<Iterable<Long>,Long>() {
         @Override
         public Long apply(Iterable<Long> source) {
             return reduce(Monoids.longSum, source);
@@ -948,8 +948,8 @@ public abstract class Helpers {
 
     public static final Function1<CharSequence, String> padding = prepend("  ");
     
-    public static final Apply<CharSequence, String> append(final CharSequence suffix) { 
-        return new Apply<CharSequence, String>() {
+    public static final Function1<CharSequence, String> append(final CharSequence suffix) { 
+        return new Function1<CharSequence, String>() {
             @Override
             public final String apply(CharSequence source) {
                 return source == null ? null : source.toString() + suffix;
