@@ -44,8 +44,7 @@ import fi.solita.utils.functional.Apply;
 import fi.solita.utils.functional.Collections;
 import fi.solita.utils.functional.Function5;
 import fi.solita.utils.functional.Pair;
-import fi.solita.utils.functional.Predicate;
-import fi.solita.utils.functional.Transformer;
+import fi.solita.utils.functional.Pred;
 
 public abstract class Content {
 
@@ -64,9 +63,9 @@ public abstract class Content {
     private static final Pattern typeArgArray = Pattern.compile("[^.\\[\\]]+((\\[\\])+)");
     
     public static final Iterable<String> reflectionInvokationArgs(Iterable<String> argumentClasses) {
-        return map(new Transformer<String,String>() {
+        return map(new Apply<String,String>() {
             @Override
-            public String transform(String source) {
+            public String apply(String source) {
                 if (isPrimitive(arrayClass.matcher(source).replaceAll(""))) {
                     // just a primitive
                     return source + ".class";
@@ -133,9 +132,9 @@ public abstract class Content {
         "  throw " + importType(Content.class) + ".wrap($e);"
     );
     
-    public static final Function5<CommonMetadataProcessor.CombinedGeneratorOptions,String,Predicate<Element>,List<Apply<TypeElement, Pair<Long,List<String>>>>, TypeElement, Pair<List<Long>,List<String>>> withNestedClasses = new Function5<CommonMetadataProcessor.CombinedGeneratorOptions, String, Predicate<Element>, List<Apply<TypeElement, Pair<Long,List<String>>>>, TypeElement, Pair<List<Long>,List<String>>>() {
+    public static final Function5<CommonMetadataProcessor.CombinedGeneratorOptions,String,Pred<Element>,List<Apply<TypeElement, Pair<Long,List<String>>>>, TypeElement, Pair<List<Long>,List<String>>> withNestedClasses = new Function5<CommonMetadataProcessor.CombinedGeneratorOptions, String, Pred<Element>, List<Apply<TypeElement, Pair<Long,List<String>>>>, TypeElement, Pair<List<Long>,List<String>>>() {
         @Override
-        public Pair<List<Long>,List<String>> apply(CommonMetadataProcessor.CombinedGeneratorOptions options, String generatedClassNamePattern, Predicate<Element> predicate, List<Apply<TypeElement, Pair<Long,List<String>>>> generators, TypeElement source) {
+        public Pair<List<Long>,List<String>> apply(CommonMetadataProcessor.CombinedGeneratorOptions options, String generatedClassNamePattern, Pred<Element> predicate, List<Apply<TypeElement, Pair<Long,List<String>>>> generators, TypeElement source) {
             if (isPrivate(source)) {
                 // cannot refer to private classes
                 return Pair.of(newList(repeat(0l, generators.size())), Collections.<String>emptyList());

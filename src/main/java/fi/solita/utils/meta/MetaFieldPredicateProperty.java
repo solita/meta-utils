@@ -2,10 +2,10 @@ package fi.solita.utils.meta;
 
 import java.lang.reflect.Field;
 
+import fi.solita.utils.functional.Pred;
 import fi.solita.utils.meta.generators.Content;
-import fi.solita.utils.functional.Predicate;
 
-public abstract class MetaFieldPredicateProperty<T> extends Predicate<T> implements MetaField<T, Boolean>, MetaProperty<T, Boolean> {
+public abstract class MetaFieldPredicateProperty<T> implements Pred<T>, MetaField<T, Boolean>, MetaProperty<T, Boolean> {
     private transient Field $r;
     private final Class<?> clazz;
     private final String name;
@@ -13,11 +13,6 @@ public abstract class MetaFieldPredicateProperty<T> extends Predicate<T> impleme
     public MetaFieldPredicateProperty(Class<?> clazz, String name) {
         this.clazz = clazz;
         this.name = name;
-    }
-    
-    @Override
-    public boolean accept(T candidate) {
-        return apply(candidate);
     }
     
     @Override

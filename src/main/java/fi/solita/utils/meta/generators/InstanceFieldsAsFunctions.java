@@ -45,8 +45,8 @@ import fi.solita.utils.functional.Apply;
 import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Function3;
 import fi.solita.utils.functional.Pair;
+import fi.solita.utils.functional.Pred;
 import fi.solita.utils.functional.Predicate;
-import fi.solita.utils.functional.Transformer;
 import fi.solita.utils.functional.Tuple2;
 import fi.solita.utils.meta.ForceMetadataGeneration;
 import fi.solita.utils.meta.Helpers;
@@ -85,9 +85,9 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
         return flatMap(variableElementGen.ap(options, new Helpers.EnvDependent(processingEnv)), filter(not(staticElements), elements));
     }
     
-    static final Transformer<String,Pattern> toReplacePattern = new Transformer<String,Pattern>() {
+    static final Apply<String,Pattern> toReplacePattern = new Apply<String,Pattern>() {
         @Override
-        public Pattern transform(String obj) {
+        public Pattern apply(String obj) {
             return Pattern.compile("([^a-zA-Z0-9_])([?]\\s*(?:extends|super)\\s+)?" + Pattern.quote(obj.toString()) + "([^a-zA-Z0-9_])");
         }
     };
@@ -113,9 +113,9 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             Iterable<String> allTypeParams = map(typeParameter2String, enclosingElement.getTypeParameters());
             List<String> allTypeParamsWithoutConstraints = newList(map(simpleName, enclosingElement.getTypeParameters()));
             final String rett = ("." + returnType + ".");
-            List<Pair<String, String>> relevantTypeParamPairs = newList(filter(new Predicate<Tuple2<String,String>>() {
+            List<Pair<String, String>> relevantTypeParamPairs = newList(filter(new Pred<Tuple2<String,String>>() {
                 @Override
-                public boolean accept(Tuple2<String,String> candidate) {
+                public Boolean apply(Tuple2<String,String> candidate) {
                     return rett.matches(".*[^a-zA-Z0-9_]" + Pattern.quote(candidate._2.toString()) + "[^a-zA-Z0-9_].*");
                 }
             }, zip(allTypeParams, allTypeParamsWithoutConstraints)));
@@ -125,9 +125,9 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
 
             final List<String> toReplace = newList(subtract(allTypeParamsWithoutConstraints, relevantTypeParamsWithoutConstraints));
             final List<Pattern> toReplacePatterns = newList(map(toReplacePattern, toReplace));
-            Transformer<String,String> doReplace = new Transformer<String,String>() {
+            Apply<String,String> doReplace = new Apply<String,String>() {
                 @Override
-                public String transform(String candidate) {
+                public String apply(String candidate) {
                     for (Pattern p: toReplacePatterns) {
                         candidate = p.matcher(candidate).replaceAll("$1?$3");
                     }

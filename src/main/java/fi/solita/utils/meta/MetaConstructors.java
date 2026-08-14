@@ -54,7 +54,6 @@ import fi.solita.utils.functional.Function6;
 import fi.solita.utils.functional.Function7;
 import fi.solita.utils.functional.Function8;
 import fi.solita.utils.functional.Function9;
-import fi.solita.utils.functional.Transformer;
 import fi.solita.utils.functional.Tuple0;
 import fi.solita.utils.functional.Tuple10;
 import fi.solita.utils.functional.Tuple11;
@@ -107,8 +106,8 @@ public abstract class MetaConstructors {
             throw Content.wrap($e);
         }
     }
-    static final Transformer<Class<?>,String> className = new Transformer<Class<?>,String>() {
-        public String transform(Class<?> source) {
+    static final Apply<Class<?>,String> className = new Apply<Class<?>,String>() {
+        public String apply(Class<?> source) {
             return source.getName();
         };
     };
