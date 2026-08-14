@@ -154,7 +154,7 @@ public abstract class Helpers {
         
         private final Pred<String> notEmpty = new Pred<String>() {
             @Override
-            public Boolean apply(String candidate) {
+            public boolean test(String candidate) {
                 return !candidate.isEmpty();
             }
         };
@@ -345,7 +345,7 @@ public abstract class Helpers {
         public Iterable<TypeElement> apply(Element source) {
             return (Iterable<TypeElement>)(Object)filter(new Pred<Element>() {
                 @Override
-                public Boolean apply(Element t) {
+                public boolean test(Element t) {
                     return enums.apply(t) || (classes.apply(t) || interfaces.apply(t)) && staticElements.apply(t);
                 }
             }, source.getEnclosedElements());
@@ -382,42 +382,42 @@ public abstract class Helpers {
     
     public static final Pred<Element> fields = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getKind() == ElementKind.FIELD;
         }
     };
     
     public static final Pred<Element> recordComponents = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getKind().name().equals("RECORD_COMPONENT");
         }
     };
     
     public static final Pred<Element> classes = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getKind() == ElementKind.CLASS;
         }
     };
     
     public static final Pred<Element> enums = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getKind() == ElementKind.ENUM;
         }
     };
     
     public static final Pred<Element> interfaces = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getKind() == ElementKind.INTERFACE;
         }
     };
     
     public static final Pred<ExecutableElement> objectMethod = new Pred<ExecutableElement>() {
         @Override
-        public Boolean apply(ExecutableElement candidate) {
+        public boolean test(ExecutableElement candidate) {
             return objectMethods.contains(candidate.getSimpleName().toString());
         }
     };
@@ -426,21 +426,21 @@ public abstract class Helpers {
     
     public static final Pred<Element> methods = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getKind() == ElementKind.METHOD;
         }
     };
     
     public static final Pred<Element> constructors = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getKind() == ElementKind.CONSTRUCTOR;
         }
     };
     
     public static final Pred<Element> staticElements = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getModifiers().contains(Modifier.STATIC);
         }
     };
@@ -448,14 +448,14 @@ public abstract class Helpers {
     public static final Pred<Element> generatedElements = new Pred<Element>() {
         @SuppressWarnings("unchecked")
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getAnnotation(Helpers.GENERATED) != null;
         }
     };
     
     public static final Pred<Element> forcedElements = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getAnnotation(ForceMetadataGeneration.class) != null;
         }
     };
@@ -463,7 +463,7 @@ public abstract class Helpers {
     public static final Pred<Object> equalTo(final Object other) {
         return new Pred<Object>() {
             @Override
-            public Boolean apply(Object candidate) {
+            public boolean test(Object candidate) {
                 return candidate.equals(other);
             }   
         };
@@ -481,21 +481,21 @@ public abstract class Helpers {
     
     public static final Pred<Element> publicElement = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getModifiers().contains(Modifier.PUBLIC);
         }
     };
     
     public static final Pred<Element> privateElement = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getModifiers().contains(Modifier.PRIVATE);
         }
     };
     
     public static final Pred<Element> staticElement = new Pred<Element>() {
         @Override
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return candidate.getModifiers().contains(Modifier.STATIC);
         }
     };
@@ -527,19 +527,19 @@ public abstract class Helpers {
         public final Types typeUtils;
         public final Elements elementUtils;
         public final Messager messager;
-        private final Pred<TypeMirror> uncheckedExceptions;
+        private final Predicate<TypeMirror> uncheckedExceptions;
 
         public EnvDependent(final ProcessingEnvironment env) {
             typeUtils = env.getTypeUtils();
             elementUtils = env.getElementUtils();
             messager = env.getMessager();
             
-            this.uncheckedExceptions = new Pred<TypeMirror>() {
+            this.uncheckedExceptions = new Predicate<TypeMirror>() {
                 final TypeMirror runtimeException = elementUtils.getTypeElement(RuntimeException.class.getName()).asType();
                 final TypeMirror error = elementUtils.getTypeElement(Error.class.getName()).asType();
             
                 @Override
-                public Boolean apply(TypeMirror candidate) {
+                public boolean test(TypeMirror candidate) {
                     return typeUtils.isSubtype(candidate, runtimeException) ||
                            typeUtils.isSubtype(candidate, error);
                 }
@@ -565,7 +565,7 @@ public abstract class Helpers {
         public final Iterable<? extends TypeMirror> ancestorsInheriting(TypeMirror type, final Class<?> clazz) {
             return filter(new Pred<TypeMirror>() {
                 @Override
-                public Boolean apply(TypeMirror candidate) {
+                public boolean test(TypeMirror candidate) {
                     return isSubtype(candidate, clazz);
                 }
             }, typeUtils.directSupertypes(type));
@@ -596,7 +596,7 @@ public abstract class Helpers {
         final Set<String> typeParameterNames = newSet(map(simpleName, typeParameters));
         Iterable<? extends TypeParameterElement> enclosingTypeVars = filter(Function.of(simpleName).andThen(new Pred<String>() {
             @Override
-            public Boolean apply(String candidate) {
+            public boolean test(String candidate) {
                 return !typeParameterNames.contains(candidate);
             }
         }), ((TypeElement)e.getEnclosingElement()).getTypeParameters());
@@ -615,7 +615,7 @@ public abstract class Helpers {
         final Set<String> typeParameterNames = newSet(map(simpleName, typeParameters));
         Iterable<? extends TypeParameterElement> enclosingTypeVars = filter(Function.of(simpleName).andThen(new Pred<String>() {
             @Override
-            public Boolean apply(String candidate) {
+            public boolean test(String candidate) {
                 return !typeParameterNames.contains(candidate);
             }
         }), ((TypeElement)e.getEnclosingElement()).getTypeParameters());
@@ -625,7 +625,7 @@ public abstract class Helpers {
         final Set<Name> allUsedTypeParameters = allUsedTypeParameters(e);
         return concat(filter(new Pred<TypeParameterElement>() {
                 @Override
-                public Boolean apply(TypeParameterElement candidate) {
+                public boolean test(TypeParameterElement candidate) {
                     return allUsedTypeParameters.contains(candidate.getSimpleName());
                 }
             }, enclosingTypeVars), typeParameters);
@@ -796,7 +796,7 @@ public abstract class Helpers {
         final Set<String> className = newSet(classNames.split(","));
         return new Pred<Element>() {
             @Override
-            public Boolean apply(final Element e) {
+            public boolean test(final Element e) {
                 return acc(e, Collections.<Element>newMutableSet());
             }
             
@@ -845,7 +845,7 @@ public abstract class Helpers {
                 }
                 return exists(new Pred<AnnotationMirror>() {
                     @Override
-                    public Boolean apply(AnnotationMirror m) {
+                    public boolean test(AnnotationMirror m) {
                         Element elem = m.getAnnotationType().asElement();
                         return className.contains(qualifiedName.apply(elem)) || !elem.equals(e) && acc(elem, visited);
                     }
@@ -857,7 +857,7 @@ public abstract class Helpers {
     public static final <T> Pred<T> instanceOf(final Class<? extends T> clazz) {
         return new Pred<T>() {
             @Override
-            public Boolean apply(T candidate) {
+            public boolean test(T candidate) {
                 return clazz.isInstance(candidate);
             }
         };
@@ -905,7 +905,7 @@ public abstract class Helpers {
     public static final Pred<String> endsWith(final String suffix) {
         return new Pred<String>() {
             @Override
-            public Boolean apply(String candidate) {
+            public boolean test(String candidate) {
                 return candidate.endsWith(suffix);
             }
         };
@@ -914,7 +914,7 @@ public abstract class Helpers {
     public static final Pred<String> contains(final char c) {
         return new Pred<String>() {
             @Override
-            public Boolean apply(String candidate) {
+            public boolean test(String candidate) {
                 return candidate.indexOf(c) != -1;
             }
         };

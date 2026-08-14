@@ -53,6 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.Element;
@@ -67,7 +68,6 @@ import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Function4;
 import fi.solita.utils.functional.Functional;
 import fi.solita.utils.functional.Pair;
-import fi.solita.utils.functional.Predicate;
 import fi.solita.utils.meta.ForceMetadataGeneration;
 import fi.solita.utils.meta.Helpers;
 
@@ -178,7 +178,7 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 Iterable<String> implementedMethodArgTypes = handleAsInstanceMethod ? cons(enclosingElementGenericQualifiedName, argTypes) : argTypes;
                 Iterable<String> privateImplementedMethodArgTypes  = map(removeGenericPart.andThen(replaceTypeVarWithObject), handleAsInstanceMethod ? cons(enclosingElementQualifiedName, argTypes) : argTypes);
     
-                String implementedMethod = Predicate.class.isAssignableFrom(methodClass) ? "Boolean apply" : (optimize ? "Object" : returnTypeImported) + " apply";
+                String implementedMethod = Predicate.class.isAssignableFrom(methodClass) ? "boolean test" : (optimize ? "Object" : returnTypeImported) + " apply";
                 String fundef = importType(methodClass) + "<" + importTypes(mkString(", ", usePredicate ? implementedMethodArgTypes : concat(implementedMethodArgTypes, newSet(returnType)))) + "> ";
                 String privateFundef = importType(methodClass) + "<" + importTypes(mkString(", ", usePredicate ? privateImplementedMethodArgTypes : concat(privateImplementedMethodArgTypes, newSet("Object")))) + "> ";
                 

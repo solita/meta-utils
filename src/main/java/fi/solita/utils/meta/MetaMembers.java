@@ -46,7 +46,7 @@ public abstract class MetaMembers {
             }
         }, filter(new Pred<Field>() {
             @Override
-            public Boolean apply(Field candidate) {
+            public boolean test(Field candidate) {
                 return Modifier.isStatic(candidate.getModifiers()) && MetaMember.class.isAssignableFrom(candidate.getType());
             }
         }, metaClass.getDeclaredFields())));
@@ -63,7 +63,7 @@ public abstract class MetaMembers {
     public static final <T,M extends MetaMember<T,?>> Option<M> resolveBeanProperty(Collection<M> candidates, final PropertyDescriptor t) {
         return find(new Pred<MetaMember<T,?>>() {
             @Override
-            public Boolean apply(MetaMember<T, ?> candidate) {
+            public boolean test(MetaMember<T, ?> candidate) {
                 return candidate.getMember().equals(t.getReadMethod());
             }
         }, candidates);

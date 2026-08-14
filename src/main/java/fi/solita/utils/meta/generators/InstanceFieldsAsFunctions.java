@@ -33,6 +33,7 @@ import static fi.solita.utils.meta.generators.Content.None;
 import static fi.solita.utils.meta.generators.Content.catchBlock;
 
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import javax.annotation.processing.ProcessingEnvironment;
@@ -45,7 +46,6 @@ import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Function3;
 import fi.solita.utils.functional.Pair;
 import fi.solita.utils.functional.Pred;
-import fi.solita.utils.functional.Predicate;
 import fi.solita.utils.functional.Tuple2;
 import fi.solita.utils.meta.ForceMetadataGeneration;
 import fi.solita.utils.meta.Helpers;
@@ -114,7 +114,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             final String rett = ("." + returnType + ".");
             List<Pair<String, String>> relevantTypeParamPairs = newList(filter(new Pred<Tuple2<String,String>>() {
                 @Override
-                public Boolean apply(Tuple2<String,String> candidate) {
+                public boolean test(Tuple2<String,String> candidate) {
                     return rett.matches(".*[^a-zA-Z0-9_]" + Pattern.quote(candidate._2.toString()) + "[^a-zA-Z0-9_].*");
                 }
             }, zip(allTypeParams, allTypeParamsWithoutConstraints)));
@@ -159,7 +159,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             String declaration = modifiers + " " + (needsToBeFunction ? relevantTypeParamsString + " ": "") + fundef + " " + fieldName;
             String privateDeclaration = "private static final " + fieldClassImported + " $" + fieldName;
             String setterFundef = importType(Function1.class) + "<" + (needsToBeFunction ? "Object" : returnTypeImported) + ",Void>";
-            String implementedMethod = Predicate.class.isAssignableFrom(fieldClass) ? "Boolean apply" : (needsToBeFunction ? "Object" : returnTypeImported) + " apply";
+            String implementedMethod = Predicate.class.isAssignableFrom(fieldClass) ? "boolean test" : (needsToBeFunction ? "Object" : returnTypeImported) + " apply";
 
             Iterable<String> tryBlock = isPrivate
                 ? Some(returnClause + "getMember().get($self);")

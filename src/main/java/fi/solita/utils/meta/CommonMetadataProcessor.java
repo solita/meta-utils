@@ -46,12 +46,10 @@ import javax.lang.model.element.TypeElement;
 import javax.tools.Diagnostic.Kind;
 
 import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Function;
 import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Option;
 import fi.solita.utils.functional.Pair;
 import fi.solita.utils.functional.Pred;
-import fi.solita.utils.functional.Predicate;
 import fi.solita.utils.meta.generators.ConstructorsAsFunctions;
 import fi.solita.utils.meta.generators.Content;
 import fi.solita.utils.meta.generators.Generator;
@@ -133,7 +131,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
     public Pred<Element> elementsToProcess(final Messager msg) {
         return new Pred<Element>() {
             @Override
-            public Boolean apply(Element candidate) {
+            public boolean test(Element candidate) {
                 if (!Helpers.<Element>instanceOf(TypeElement.class).apply(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to not TypeElement: " + candidate.getSimpleName());
                     return false;
@@ -170,7 +168,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
     }
 
     private final Pred<Element> includeAllByAnnotation = new Pred<Element>() {
-        public Boolean apply(Element candidate) {
+        public boolean test(Element candidate) {
             return includesAnnotation().isEmpty();
         };
     };
@@ -292,7 +290,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         if (options.onlyPublicMembers()) {
             elementsToProcess = newList(filter(publicElement, elementsToProcess));
         }
-        Apply<TypeElement, Pair<List<Long>, List<String>>> nestedDataProducer = Content.withNestedClasses.ap(options, genClassNamePat, Predicate.of(Function.<Element,Boolean>constant(true)), generatorsWithTiming);
+        Apply<TypeElement, Pair<List<Long>, List<String>>> nestedDataProducer = Content.withNestedClasses.ap(options, genClassNamePat, x -> true, generatorsWithTiming);
         for (TypeElement element: elementsToProcess) {
             try {
                 long time = System.nanoTime();
@@ -304,7 +302,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                 } else if (!options.includePrivateMembers()) {
                     nestedToProcess = filter(privateElement.negate()::test, nestedToProcess);
                 }
-                List<Pair<List<Long>, List<String>>> nestedData = newList(map(nestedDataProducer, filter(Predicate.of(Function.<Element,Boolean>constant(true)), nestedToProcess)));
+                List<Pair<List<Long>, List<String>>> nestedData = newList(map(nestedDataProducer, nestedToProcess));
                 long time3 = System.nanoTime();
                 List<String> content = newList(map(padding, concat(flatMap(Helpers.<List<String>>right(), elemData), flatMap(Helpers.<List<String>>right(), nestedData))));
                 
