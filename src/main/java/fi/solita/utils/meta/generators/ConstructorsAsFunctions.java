@@ -1,6 +1,7 @@
 package fi.solita.utils.meta.generators;
 
 import static fi.solita.utils.functional.Collections.emptyList;
+import static fi.solita.utils.functional.Collections.it;
 import static fi.solita.utils.functional.Collections.newList;
 import static fi.solita.utils.functional.Functional.concat;
 import static fi.solita.utils.functional.Functional.cons;
@@ -10,7 +11,6 @@ import static fi.solita.utils.functional.Functional.map;
 import static fi.solita.utils.functional.Functional.mkString;
 import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.Functional.zipWithIndex;
-import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.meta.Helpers.boxedQualifiedName;
 import static fi.solita.utils.meta.Helpers.element2Constructors;
 import static fi.solita.utils.meta.Helpers.elementGenericQualifiedName;
@@ -30,13 +30,13 @@ import static fi.solita.utils.meta.Helpers.resolveVisibility;
 import static fi.solita.utils.meta.Helpers.simpleName;
 import static fi.solita.utils.meta.Helpers.typeParameter2String;
 import static fi.solita.utils.meta.generators.Content.EmptyLine;
-import static fi.solita.utils.meta.generators.Content.None;
 import static fi.solita.utils.meta.generators.Content.catchBlock;
 import static fi.solita.utils.meta.generators.Content.reflectionInvokationArgs;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.ExecutableElement;
@@ -119,35 +119,35 @@ public class ConstructorsAsFunctions extends Generator<ConstructorsAsFunctions.O
             String declaration = resolveVisibility(constructor) + "static final " + relevantTypeParamsString + " " + fundef + " " + fieldName;
             
             Iterable<String> tryBlock = isPrivate 
-                    ? Some("return (" + returnTypeImported + ")getMember().newInstance(" + mkString(", ", argNamesWithCast) + ");")
-                    : Some("return new " + returnTypeImported + "(" + mkString(", ", argNamesWithCast) + ");");
+                    ? newList("return (" + returnTypeImported + ")getMember().newInstance(" + mkString(", ", argNamesWithCast) + ");")
+                    : newList("return new " + returnTypeImported + "(" + mkString(", ", argNamesWithCast) + ");");
             
             Iterable<String> tryCatchBlock = isPrivate || throwsChecked
                 ? concat(
-                    Some("try {"),
+                    it(Optional.of("try {")),
                     map(padding, tryBlock),
                     catchBlock,
-                    Some("}"))
+                    newList("}"))
                 : tryBlock;
                     
             Iterable<String> applyBlock = concat(
-                Some("public " + returnTypeImported + " apply(" + mkString(", ", map(joinWithSpace, zip(argTypes, argNames))) + ") {"),
+                it(Optional.of("public " + returnTypeImported + " apply(" + mkString(", ", map(joinWithSpace, zip(argTypes, argNames))) + ") {")),
                 map(padding, tryCatchBlock),
-                Some("}")
+                it(Optional.of("}"))
             );
             
             Iterable<String> res = concat(
                 hasRawTypes
-                    ? Some("@SuppressWarnings(\"rawtypes\")")
-                    : None,
-                Some(declaration + (needsToBeFunction ? "() { return" : " =") + " new " + fundef + "(" + mkString(", ", cons(importTypes(enclosingElementQualifiedName) + ".class", reflectionInvokationArgs(parameterTypesAsClasses(constructor, relevantTypeParams)))) + ") {"),
+                    ? newList("@SuppressWarnings(\"rawtypes\")")
+                    : emptyList(),
+                newList(declaration + (needsToBeFunction ? "() { return" : " =") + " new " + fundef + "(" + mkString(", ", cons(importTypes(enclosingElementQualifiedName) + ".class", reflectionInvokationArgs(parameterTypesAsClasses(constructor, relevantTypeParams)))) + ") {"),
                 map(padding, applyBlock),
                 EmptyLine,
                 map(padding, options.getAdditionalBodyLinesForConstructors(constructor)),
-                Some("};"),
+                newList("};"),
                 needsToBeFunction
-                    ? Some("}")
-                    : None,
+                    ? newList("}")
+                    : emptyList(),
                 EmptyLine
             );
             return res;

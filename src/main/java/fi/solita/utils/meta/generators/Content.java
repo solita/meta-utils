@@ -10,6 +10,7 @@ import static fi.solita.utils.meta.Helpers.privateElement;
 import static fi.solita.utils.meta.Helpers.publicElement;
 import static fi.solita.utils.meta.Helpers.removeGenericPart;
 import static fi.solita.utils.meta.Helpers.resolveVisibility;
+import static fi.solita.utils.functional.Collections.emptyList;
 import static fi.solita.utils.functional.Collections.newList;
 import static fi.solita.utils.functional.Functional.cons;
 import static fi.solita.utils.functional.Functional.filter;
@@ -21,8 +22,6 @@ import static fi.solita.utils.functional.Functional.repeat;
 import static fi.solita.utils.functional.Functional.sequence;
 import static fi.solita.utils.functional.Functional.transpose;
 import static fi.solita.utils.functional.FunctionalA.concat;
-import static fi.solita.utils.functional.Option.None;
-import static fi.solita.utils.functional.Option.Some;
 
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
@@ -46,8 +45,8 @@ import fi.solita.utils.functional.Pred;
 
 public abstract class Content {
 
-    public static final Iterable<String> None = None();
-    public static final Iterable<String> EmptyLine = Some("");
+    public static final Iterable<String> None = emptyList();
+    public static final Iterable<String> EmptyLine = newList("");
     
     public static final List<String> memberNameAccessor(String name) {
         return newList(
@@ -160,15 +159,15 @@ public abstract class Content {
             
             List<String> allContents = newList(concat(
                           isEmpty(warnings)
-                              ? None
-                              : Some("@SuppressWarnings({\"" + mkString("\",\"", warnings) + "\"})"),
+                              ? emptyList()
+                              : newList("@SuppressWarnings({\"" + mkString("\",\"", warnings) + "\"})"),
                           source.getAnnotation(Deprecated.class) == null
-                              ? None
-                              : Some("@Deprecated"),
-                          Some(resolveVisibility(source) + "static final class " + generatedClassNamePattern.replace("{}", source.getSimpleName().toString()) + " implements " + Serializable.class.getName() + " {"),
+                              ? emptyList()
+                              : newList("@Deprecated"),
+                          newList(resolveVisibility(source) + "static final class " + generatedClassNamePattern.replace("{}", source.getSimpleName().toString()) + " implements " + Serializable.class.getName() + " {"),
                           elemContents,
                           map(padding, nestedContents),
-                          Some("}")));
+                          newList("}")));
             return Pair.of(totalTimesPerGenerator, !Helpers.isAbstract(source) && elemContents.isEmpty() && nestedData.isEmpty() ? Collections.<String>emptyList() : allContents);
         }
     };

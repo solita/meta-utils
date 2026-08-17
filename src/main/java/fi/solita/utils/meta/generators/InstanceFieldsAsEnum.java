@@ -5,7 +5,6 @@ import static fi.solita.utils.functional.Collections.newList;
 import static fi.solita.utils.functional.Functional.filter;
 import static fi.solita.utils.functional.Functional.map;
 import static fi.solita.utils.functional.FunctionalA.concat;
-import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.meta.Helpers.element2Fields;
 import static fi.solita.utils.meta.Helpers.padding;
 import static fi.solita.utils.meta.Helpers.append;
@@ -50,10 +49,10 @@ public class InstanceFieldsAsEnum extends Generator<InstanceFieldsAsEnum.Options
             return emptyList();
         }
         return concat(
-            Some("public enum $FieldNames {"),
+            newList("public enum $FieldNames {"),
             map(simpleName.andThen(padding).andThen(append(",")), fieldsToInclude),
-            Some("}"),
-            Some("")
+            newList("}"),
+            newList("")
         );
     }
 }

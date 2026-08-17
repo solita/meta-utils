@@ -7,7 +7,6 @@ import static fi.solita.utils.functional.Functional.isEmpty;
 import static fi.solita.utils.functional.Functional.map;
 import static fi.solita.utils.functional.Functional.mkString;
 import static fi.solita.utils.functional.FunctionalA.concat;
-import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.meta.Helpers.getPackageName;
 import static fi.solita.utils.meta.Helpers.padding;
 import static fi.solita.utils.meta.Helpers.privateElement;
@@ -88,10 +87,10 @@ public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Optio
         }, fieldsToInclude));
       
         return concat(
-            Some("public static " + typeParamsString + " " + tupleClass + (fieldData.isEmpty() ? "" : "<" + mkString(",", map(getType, fieldData)) + ">") + " $Fields() { return " + Helpers.importType(Tuple.class) + ".of("),
-            Some(mkString(", ", map(getInvokation.andThen(padding), fieldData))),
-            Some("); }"),
-            Some("")
+            newList("public static " + typeParamsString + " " + tupleClass + (fieldData.isEmpty() ? "" : "<" + mkString(",", map(getType, fieldData)) + ">") + " $Fields() { return " + Helpers.importType(Tuple.class) + ".of("),
+            newList(mkString(", ", map(getInvokation.andThen(padding), fieldData))),
+            newList("); }"),
+            newList("")
         );
     }
     

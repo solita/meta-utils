@@ -1,5 +1,6 @@
 package fi.solita.utils.meta;
 
+import static fi.solita.utils.functional.Collections.it;
 import static fi.solita.utils.functional.Collections.newList;
 import static fi.solita.utils.functional.Functional.find;
 import static fi.solita.utils.functional.Functional.flatMap;
@@ -11,9 +12,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Option;
 import fi.solita.utils.functional.Pred;
 import fi.solita.utils.functional.lens.Builder;
 
@@ -60,7 +61,7 @@ public abstract class MetaMembers {
         return resolveBeanProperties(forClass(beanClazz, metaClassNamePattern), beanClazz);
     }
     
-    public static final <T,M extends MetaMember<T,?>> Option<M> resolveBeanProperty(Collection<M> candidates, final PropertyDescriptor t) {
+    public static final <T,M extends MetaMember<T,?>> Optional<M> resolveBeanProperty(Collection<M> candidates, final PropertyDescriptor t) {
         return find(new Pred<MetaMember<T,?>>() {
             @Override
             public boolean test(MetaMember<T, ?> candidate) {
@@ -70,11 +71,6 @@ public abstract class MetaMembers {
     }
 
     public static final <T,M extends MetaMember<T,?>> List<M> resolveBeanProperties(final Collection<M> candidates, Class<T> beanClass) {
-        return newList(flatMap(new Apply<PropertyDescriptor,Option<M>>() {
-            @Override
-            public Option<M> apply(PropertyDescriptor t) {
-                return MetaMembers.resolveBeanProperty(candidates, t);
-            }
-        }, Builder.readableWritableBeanDescriptors(beanClass)));
+        return newList(flatMap(x -> it(MetaMembers.resolveBeanProperty(candidates, x)), Builder.readableWritableBeanDescriptors(beanClass)));
     }
 }

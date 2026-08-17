@@ -14,7 +14,6 @@ import static fi.solita.utils.functional.Functional.repeat;
 import static fi.solita.utils.functional.Functional.subtract;
 import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.FunctionalM.groupBy;
-import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.meta.Helpers.allTypeParams;
 import static fi.solita.utils.meta.Helpers.allUsedTypeParameters;
 import static fi.solita.utils.meta.Helpers.boxedQualifiedName;
@@ -187,23 +186,23 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 
                 Iterable<String> tryBlock = concat(
                     isPrivate
-                        ? Some(returnClause + "getMember().invoke(" + mkString(", ", cons(isInstanceMethod ? "$self" : "null", argNamesWithCast)) + ");")
-                        : Some(returnClause + instanceName + "." + (typeParameters.isEmpty() || optimize ? "" : "<" + mkString(", ", map(simpleName, typeParameters)) + ">") + methodName + "(" + mkString(", ", argNamesWithCast) + ");"),
+                        ? newList(returnClause + "getMember().invoke(" + mkString(", ", cons(isInstanceMethod ? "$self" : "null", argNamesWithCast)) + ");")
+                        : newList(returnClause + instanceName + "." + (typeParameters.isEmpty() || optimize ? "" : "<" + mkString(", ", map(simpleName, typeParameters)) + ">") + methodName + "(" + mkString(", ", argNamesWithCast) + ");"),
                     returnsVoid
-                        ? Some("return null;")
+                        ? newList("return null;")
                         : None
                 );
                 Iterable<String> tryCatchBlock = isPrivate || throwsChecked
                     ? concat(
-                        Some("try {"),
+                        newList("try {"),
                         map(Helpers.padding, tryBlock),
                         catchBlock,
-                        Some("}"))
+                        newList("}"))
                     : tryBlock;
                 Iterable<String> applyBlock = concat(
-                    Some("public final " + implementedMethod + "(" + importTypes(mkString(", ", map(joinWithSpace, zip(map(prepend("final "), optimize ? privateImplementedMethodArgTypes : implementedMethodArgTypes), handleAsInstanceMethod ? cons("$self", argNames) : argNames)))) + ") { "),
+                    newList("public final " + implementedMethod + "(" + importTypes(mkString(", ", map(joinWithSpace, zip(map(prepend("final "), optimize ? privateImplementedMethodArgTypes : implementedMethodArgTypes), handleAsInstanceMethod ? cons("$self", argNames) : argNames)))) + ") { "),
                     map(Helpers.padding, tryCatchBlock),
-                    Some("}")
+                    newList("}")
                 );
                 Iterable<String> contentBlock = concat(
                     map(Helpers.padding, applyBlock),
@@ -213,28 +212,28 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 String initParams = "(" + importTypes(enclosingElementQualifiedName) + ".class, " + mkString(", ", cons("\"" + methodName + "\"", reflectionInvokationArgs(parameterTypesAsClasses(method, relevantTypeParamsForMethod)))) + ")";
                 
                 Iterable<String> warnings = concat(
-                    isPrivate && (method.getReturnType().getKind() == TypeKind.TYPEVAR || hasNonQmarkGenerics(returnType)) ? Some("\"unchecked\"") : None,
-                    hasRawTypes ? Some("\"rawtypes\"") : None);
+                    isPrivate && (method.getReturnType().getKind() == TypeKind.TYPEVAR || hasNonQmarkGenerics(returnType)) ? newList("\"unchecked\"") : None,
+                    hasRawTypes ? newList("\"rawtypes\"") : None);
                         
                 Iterable<String> res = concat(
                     isEmpty(warnings)
                         ? None
-                        : Some("@SuppressWarnings({" + mkString(",", warnings) + "})"),
+                        : newList("@SuppressWarnings({" + mkString(",", warnings) + "})"),
                     method.getAnnotation(Deprecated.class) == null
                         ? None
-                        : Some("@Deprecated"),
+                        : newList("@Deprecated"),
                     needsToBeFunction
                         ? optimize
-                            ? Some(privateDeclaration + " = new " + privateFundef + initParams + " {")
-                            : Some(declaration + "() { return new " + fundef + initParams + " {")
-                        : Some(declaration + " = new " + fundef + initParams + " {"),
+                            ? newList(privateDeclaration + " = new " + privateFundef + initParams + " {")
+                            : newList(declaration + "() { return new " + fundef + initParams + " {")
+                        : newList(declaration + " = new " + fundef + initParams + " {"),
                     contentBlock,
-                    Some("};"),
+                    newList("};"),
                     needsToBeFunction
                         ? optimize
                             ? newList("@SuppressWarnings(\"unchecked\")",
                                       declaration + "() { return (" + fundef + ")$" + methodName + (index == 0 ? "" : index) + "; }")
-                            : Some("}")
+                            : newList("}")
                         : None,
                     EmptyLine
                 );

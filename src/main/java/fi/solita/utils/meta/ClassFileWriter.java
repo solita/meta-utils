@@ -1,5 +1,6 @@
 package fi.solita.utils.meta;
 
+import static fi.solita.utils.functional.Collections.it;
 import static fi.solita.utils.functional.Collections.newMutableList;
 import static fi.solita.utils.functional.Collections.newMutableMap;
 import static fi.solita.utils.functional.Collections.newSet;
@@ -10,6 +11,7 @@ import java.io.Serializable;
 import java.io.Writer;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -17,15 +19,13 @@ import javax.annotation.processing.Filer;
 import javax.lang.model.element.TypeElement;
 import javax.tools.FileObject;
 
-import fi.solita.utils.functional.Option;
-
 public class ClassFileWriter {
     
     private static final Pattern IMPORTS = Pattern.compile(Pattern.quote("{${") + "(([a-zA-Z0-9_]+\\.)*([a-zA-Z0-9_$]+))" + Pattern.quote("}$}"));
     private static final String SERIALIZABLE = Serializable.class.getSimpleName();
     private static final String LINE_SEP = System.getProperty("line.separator");
     
-    public static void writeClassFile(String packageName, String classSimpleName, Option<String> extendedClassName, Iterable<String> contentLines, Class<?> generator, Filer filer, TypeElement originalClass, Option<SuppressWarnings> classSupressWarnings, boolean isDeprecated) {
+    public static void writeClassFile(String packageName, String classSimpleName, Optional<String> extendedClassName, Iterable<String> contentLines, Class<?> generator, Filer filer, TypeElement originalClass, Optional<SuppressWarnings> classSupressWarnings, boolean isDeprecated) {
         Map<String,String> toImport = newMutableMap();
         toImport.put(SERIALIZABLE, "java.io.Serializable");
         
@@ -50,7 +50,7 @@ public class ClassFileWriter {
         }
         
         List<String> suppress = newMutableList();
-        for (SuppressWarnings sw: classSupressWarnings) {
+        for (SuppressWarnings sw: it(classSupressWarnings)) {
             for (String sws: sw.value()) {
                 if (!"unused".equals(sws)) {
                     suppress.add(sws);
@@ -60,7 +60,7 @@ public class ClassFileWriter {
         suppress.add("serial");
         
         try {
-            String extend = extendedClassName.isDefined() ? " extends " + extendedClassName.get() : "";
+            String extend = extendedClassName.isPresent() ? " extends " + extendedClassName.get() : "";
             FileObject fo = filer.createSourceFile((packageName.isEmpty() ? "" : packageName + ".") + classSimpleName, originalClass);
             Writer pw = fo.openWriter();
             

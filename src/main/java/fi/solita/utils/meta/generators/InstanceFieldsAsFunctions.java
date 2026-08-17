@@ -11,7 +11,6 @@ import static fi.solita.utils.functional.Functional.subtract;
 import static fi.solita.utils.functional.Functional.zip;
 import static fi.solita.utils.functional.FunctionalA.concat;
 import static fi.solita.utils.functional.FunctionalA.contains;
-import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.meta.Helpers.element2Fields;
 import static fi.solita.utils.meta.Helpers.elementGenericQualifiedName;
 import static fi.solita.utils.meta.Helpers.hasNonQmarkGenerics;
@@ -162,43 +161,43 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             String implementedMethod = Predicate.class.isAssignableFrom(fieldClass) ? "boolean test" : (needsToBeFunction ? "Object" : returnTypeImported) + " apply";
 
             Iterable<String> tryBlock = isPrivate
-                ? Some(returnClause + "getMember().get($self);")
-                : Some(returnClause + "$self." + fieldName + ";");
+                ? newList(returnClause + "getMember().get($self);")
+                : newList(returnClause + "$self." + fieldName + ";");
             
             Iterable<String> tryCatchBlock = isPrivate
                 ? concat(
-                    Some("try {"),
+                    newList("try {"),
                     map(padding, tryBlock),
                     catchBlock,
-                    Some("}"))
+                    newList("}"))
                 : tryBlock;
                         
             Iterable<String> applyBlock = concat(
-                Some("public final " + implementedMethod + "(final " + (needsToBeFunction ? enclosingElementQualifiedNameImported : enclosingElementGenericQualifiedNameImported) + " $self) {"),
+                newList("public final " + implementedMethod + "(final " + (needsToBeFunction ? enclosingElementQualifiedNameImported : enclosingElementGenericQualifiedNameImported) + " $self) {"),
                 map(padding, tryCatchBlock),
-                Some("}")
+                newList("}")
             );
             
             Iterable<String> setTryBlock = isPrivate
-                    ? Some("getMember().set($self, $newValue);")
-                    : Some("$self." + fieldName + " = $newValue;");
+                ? newList("getMember().set($self, $newValue);")
+                : newList("$self." + fieldName + " = $newValue;");
             
             Iterable<String> setTryCatchBlock = isPrivate
-                    ? concat(
-                        Some("try {"),
-                        map(padding, setTryBlock),
-                        catchBlock,
-                        Some("}"))
-                    : setTryBlock;
+                ? concat(
+                    newList("try {"),
+                    map(padding, setTryBlock),
+                    catchBlock,
+                    newList("}"))
+                : setTryBlock;
             
             Iterable<String> setBlock = concat(
-                    needsToBeFunction
-                        ? Some("public final " + setterFundef + " setter(final " + (needsToBeFunction ? enclosingElementQualifiedNameImported : enclosingElementGenericQualifiedNameImported) + " $self) { return new " + setterFundef + "() { public Void apply(final Object $newValue) {")
-                        : Some("public final " + relevantTypeParamsString + " " + setterFundef + " setter(final " + (needsToBeFunction ? enclosingElementQualifiedNameImported : enclosingElementGenericQualifiedNameImported) + " $self) { return new " + setterFundef + "() { public Void apply(final " + returnTypeImported + " $newValue) {"),
-                    map(padding, setTryCatchBlock),
-                    Some("    return null;"),
-                    Some("}};}")
-                );
+                needsToBeFunction
+                    ? newList("public final " + setterFundef + " setter(final " + (needsToBeFunction ? enclosingElementQualifiedNameImported : enclosingElementGenericQualifiedNameImported) + " $self) { return new " + setterFundef + "() { public Void apply(final Object $newValue) {")
+                    : newList("public final " + relevantTypeParamsString + " " + setterFundef + " setter(final " + (needsToBeFunction ? enclosingElementQualifiedNameImported : enclosingElementGenericQualifiedNameImported) + " $self) { return new " + setterFundef + "() { public Void apply(final " + returnTypeImported + " $newValue) {"),
+                map(padding, setTryCatchBlock),
+                newList("    return null;"),
+                newList("}};}")
+            );
             
             String initParams = "(" + enclosingElementQualifiedNameImported + ".class, \"" + fieldName + "\")";
                         
@@ -206,19 +205,19 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
                 needsToBeFunction
                     ? newList(enclosingElementQualifiedNameImported.equals(enclosingElementGenericQualifiedNameImported) ? "" : "@SuppressWarnings(\"rawtypes\")",
                               privateDeclaration + " = new " + privateFundef + initParams + " {")
-                    : Some(declaration + " = new " + fundef + initParams + " {"),
+                    : newList(declaration + " = new " + fundef + initParams + " {"),
                 map(padding, options.getAdditionalBodyLinesForInstanceFields()),
                 EmptyLine,
                 isPrivate && !needsToBeFunction && (field.getEnclosingElement().getAnnotation(SuppressWarnings.class) == null || !contains("unchecked", field.getEnclosingElement().getAnnotation(SuppressWarnings.class).value())) && (hasNonQmarkGenerics(returnType) || field.asType().getKind() == TypeKind.TYPEVAR)
-                    ? Some("    @SuppressWarnings(\"unchecked\")")
-                    : None,
+                    ? newList("    @SuppressWarnings(\"unchecked\")")
+                    : emptyList(),
                 map(padding, applyBlock),
                 isFinal ? None : map(padding, setBlock),
-                Some("};"),
+                        newList("};"),
                 needsToBeFunction
                     ? newList("@SuppressWarnings(\"unchecked\")",
                               declaration + "() { return (" + fundef + ")$" + fieldName + "; }")
-                    : None,
+                    : emptyList(),
                 EmptyLine
             );
             return res;

@@ -13,7 +13,6 @@ import static fi.solita.utils.functional.Functional.mkString;
 import static fi.solita.utils.functional.Functional.sequence;
 import static fi.solita.utils.functional.Functional.transpose;
 import static fi.solita.utils.functional.FunctionalM.find;
-import static fi.solita.utils.functional.Option.Some;
 import static fi.solita.utils.meta.Helpers.element2NestedClasses;
 import static fi.solita.utils.meta.Helpers.forcedElements;
 import static fi.solita.utils.meta.Helpers.generatedElements;
@@ -30,6 +29,7 @@ import static fi.solita.utils.meta.Helpers.withAnnotations;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -47,7 +47,6 @@ import javax.tools.Diagnostic.Kind;
 
 import fi.solita.utils.functional.Apply;
 import fi.solita.utils.functional.Function1;
-import fi.solita.utils.functional.Option;
 import fi.solita.utils.functional.Pair;
 import fi.solita.utils.functional.Pred;
 import fi.solita.utils.meta.generators.ConstructorsAsFunctions;
@@ -125,7 +124,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
     public boolean instanceFieldsAsTupleEnabled()     { return Boolean.parseBoolean(findOption(Options.instanceFieldsAsTupleEnabled, "true")); }
 
     public String findOption(String option, String defaultIfNotFound) {
-        return find(getClass().getSimpleName() + "." + option, options()).getOrElse(defaultIfNotFound);
+        return find(getClass().getSimpleName() + "." + option, options()).orElse(defaultIfNotFound);
     }
     
     public Pred<Element> elementsToProcess(final Messager msg) {
@@ -309,11 +308,11 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                 String genPackage = genPackagePat.replace("{}", getPackageName(element));
                 String genClassName = generatedClassName(genClassNamePat, element.getSimpleName().toString());
                 String superclassName = removeGenericPart.apply(element.getSuperclass().toString());
-                Option<String> extendedClassName = extendClassNamePattern.matcher(superclassName).matches() ? Some(generatedClassName(genClassNamePat, superclassName)) : Option.<String>None();
+                Optional<String> extendedClassName = extendClassNamePattern.matcher(superclassName).matches() ? Optional.of(generatedClassName(genClassNamePat, superclassName)) : Optional.empty();
                 long time4 = System.nanoTime();
                 if (!content.isEmpty() || Helpers.isAbstract(element)) {
                     // always produce metaclass for abstract classes in case they are inherited
-                    ClassFileWriter.writeClassFile(genPackage, genClassName, extendedClassName, content, clazz, filer, element, Option.of(element.getAnnotation(SuppressWarnings.class)), element.getAnnotation(Deprecated.class) != null);
+                    ClassFileWriter.writeClassFile(genPackage, genClassName, extendedClassName, content, clazz, filer, element, Optional.ofNullable(element.getAnnotation(SuppressWarnings.class)), element.getAnnotation(Deprecated.class) != null);
                 }
                 
                 generation += time2 - time;
