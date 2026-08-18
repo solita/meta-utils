@@ -1,10 +1,100 @@
 package fi.solita.utils.meta;
 
-import fi.solita.utils.functional.*;
-import fi.solita.utils.meta.generators.Content;
-
 import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import fi.solita.utils.functional.Function0;
+import fi.solita.utils.functional.Function1;
+import fi.solita.utils.functional.Function10;
+import fi.solita.utils.functional.Function11;
+import fi.solita.utils.functional.Function12;
+import fi.solita.utils.functional.Function13;
+import fi.solita.utils.functional.Function14;
+import fi.solita.utils.functional.Function15;
+import fi.solita.utils.functional.Function16;
+import fi.solita.utils.functional.Function17;
+import fi.solita.utils.functional.Function18;
+import fi.solita.utils.functional.Function19;
+import fi.solita.utils.functional.Function2;
+import fi.solita.utils.functional.Function20;
+import fi.solita.utils.functional.Function21;
+import fi.solita.utils.functional.Function22;
+import fi.solita.utils.functional.Function23;
+import fi.solita.utils.functional.Function24;
+import fi.solita.utils.functional.Function25;
+import fi.solita.utils.functional.Function26;
+import fi.solita.utils.functional.Function27;
+import fi.solita.utils.functional.Function28;
+import fi.solita.utils.functional.Function29;
+import fi.solita.utils.functional.Function3;
+import fi.solita.utils.functional.Function30;
+import fi.solita.utils.functional.Function31;
+import fi.solita.utils.functional.Function32;
+import fi.solita.utils.functional.Function33;
+import fi.solita.utils.functional.Function34;
+import fi.solita.utils.functional.Function35;
+import fi.solita.utils.functional.Function36;
+import fi.solita.utils.functional.Function37;
+import fi.solita.utils.functional.Function38;
+import fi.solita.utils.functional.Function39;
+import fi.solita.utils.functional.Function4;
+import fi.solita.utils.functional.Function40;
+import fi.solita.utils.functional.Function41;
+import fi.solita.utils.functional.Function42;
+import fi.solita.utils.functional.Function43;
+import fi.solita.utils.functional.Function44;
+import fi.solita.utils.functional.Function5;
+import fi.solita.utils.functional.Function6;
+import fi.solita.utils.functional.Function7;
+import fi.solita.utils.functional.Function8;
+import fi.solita.utils.functional.Function9;
+import fi.solita.utils.functional.Tuple0;
+import fi.solita.utils.functional.Tuple10;
+import fi.solita.utils.functional.Tuple11;
+import fi.solita.utils.functional.Tuple12;
+import fi.solita.utils.functional.Tuple13;
+import fi.solita.utils.functional.Tuple14;
+import fi.solita.utils.functional.Tuple15;
+import fi.solita.utils.functional.Tuple16;
+import fi.solita.utils.functional.Tuple17;
+import fi.solita.utils.functional.Tuple18;
+import fi.solita.utils.functional.Tuple19;
+import fi.solita.utils.functional.Tuple20;
+import fi.solita.utils.functional.Tuple21;
+import fi.solita.utils.functional.Tuple22;
+import fi.solita.utils.functional.Tuple23;
+import fi.solita.utils.functional.Tuple24;
+import fi.solita.utils.functional.Tuple25;
+import fi.solita.utils.functional.Tuple26;
+import fi.solita.utils.functional.Tuple27;
+import fi.solita.utils.functional.Tuple28;
+import fi.solita.utils.functional.Tuple29;
+import fi.solita.utils.functional.Tuple3;
+import fi.solita.utils.functional.Tuple30;
+import fi.solita.utils.functional.Tuple31;
+import fi.solita.utils.functional.Tuple32;
+import fi.solita.utils.functional.Tuple33;
+import fi.solita.utils.functional.Tuple34;
+import fi.solita.utils.functional.Tuple35;
+import fi.solita.utils.functional.Tuple36;
+import fi.solita.utils.functional.Tuple37;
+import fi.solita.utils.functional.Tuple38;
+import fi.solita.utils.functional.Tuple39;
+import fi.solita.utils.functional.Tuple4;
+import fi.solita.utils.functional.Tuple40;
+import fi.solita.utils.functional.Tuple41;
+import fi.solita.utils.functional.Tuple42;
+import fi.solita.utils.functional.Tuple43;
+import fi.solita.utils.functional.Tuple44;
+import fi.solita.utils.functional.Tuple5;
+import fi.solita.utils.functional.Tuple6;
+import fi.solita.utils.functional.Tuple7;
+import fi.solita.utils.functional.Tuple8;
+import fi.solita.utils.functional.Tuple9;
+import fi.solita.utils.meta.generators.Content;
 
 public abstract class MetaMethods {
     static final Method doGetMember(Class<?> clazz, String name, Class<?>... argClasses) {
@@ -20,7 +110,7 @@ public abstract class MetaMethods {
         return clazz.getSimpleName() + "." + name;
     }
     
-    public static abstract class M0<R> extends Function0<R> implements MetaMethod<Tuple0,R> {
+    public static abstract class M0<R> extends Function0<R> implements Supplier<R>, MetaMethod<Tuple0,R> {
         private transient Method $r;
         private final Class<?> clazz;
         private final String name;
@@ -45,7 +135,7 @@ public abstract class MetaMethods {
             return doToString(clazz, name);
         }
     }
-    public static abstract class M1<T1,R> extends Function1<T1,R> implements MetaMethod<T1,R> {
+    public static abstract class M1<T1,R> extends Function1<T1,R> implements Function<T1,R>, MetaMethod<T1,R> {
         private transient Method $r;
         private final Class<?> clazz;
         private final String name;
@@ -70,7 +160,7 @@ public abstract class MetaMethods {
             return doToString(clazz, name);
         }
     }
-    public static abstract class M2<T1,T2,R> extends Function2<T1,T2,R> implements MetaMethod<Map.Entry<? extends T1,? extends T2>,R> {
+    public static abstract class M2<T1,T2,R> extends Function2<T1,T2,R> implements BiFunction<T1,T2,R>, MetaMethod<Map.Entry<? extends T1,? extends T2>,R> {
         private transient Method $r;
         private final Class<?> clazz;
         private final String name;

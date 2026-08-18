@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import javax.annotation.processing.AbstractProcessor;
@@ -45,10 +47,7 @@ import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import javax.tools.Diagnostic.Kind;
 
-import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Pair;
-import fi.solita.utils.functional.Pred;
 import fi.solita.utils.meta.generators.ConstructorsAsFunctions;
 import fi.solita.utils.meta.generators.Content;
 import fi.solita.utils.meta.generators.Generator;
@@ -127,23 +126,23 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         return find(getClass().getSimpleName() + "." + option, options()).orElse(defaultIfNotFound);
     }
     
-    public Pred<Element> elementsToProcess(final Messager msg) {
-        return new Pred<Element>() {
+    public Predicate<Element> elementsToProcess(final Messager msg) {
+        return new Predicate<Element>() {
             @Override
             public boolean test(Element candidate) {
-                if (!Helpers.<Element>instanceOf(TypeElement.class).apply(candidate)) {
+                if (!Helpers.<Element>instanceOf(TypeElement.class).test(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to not TypeElement: " + candidate.getSimpleName());
                     return false;
                 }
-                if (generatedElements.apply(candidate) && !forcedElements.apply(candidate)) {
+                if (generatedElements.test(candidate) && !forcedElements.test(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to being generated non-forced element: " + candidate.getSimpleName());
                     return false;
                 }
-                if (!includeAllByAnnotation.apply(candidate) && !withAnnotations(includesAnnotation(), true).apply(candidate)) {
+                if (!includeAllByAnnotation.test(candidate) && !withAnnotations(includesAnnotation(), true).test(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to not included by annotation: " + candidate.getSimpleName());
                     return false;
                 }
-                if (withAnnotations(excludesAnnotation(), true).apply(candidate)) {
+                if (withAnnotations(excludesAnnotation(), true).test(candidate)) {
                     //msg.printMessage(Kind.OTHER, "Skipping due to being excluded by annotation: " + candidate.getSimpleName());
                     return false;
                 }
@@ -166,7 +165,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         };
     }
 
-    private final Pred<Element> includeAllByAnnotation = new Pred<Element>() {
+    private final Predicate<Element> includeAllByAnnotation = new Predicate<Element>() {
         public boolean test(Element candidate) {
             return includesAnnotation().isEmpty();
         };
@@ -235,10 +234,10 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                        MethodsAsFunctions.instance);
     }
     
-    static final Apply<Apply<TypeElement,Iterable<String>>, Apply<TypeElement,Pair<Long,List<String>>>> timed = new Apply<Apply<TypeElement,Iterable<String>>, Apply<TypeElement,Pair<Long,List<String>>>>() {
+    static final Function<Function<TypeElement,Iterable<String>>, Function<TypeElement,Pair<Long,List<String>>>> timed = new Function<Function<TypeElement,Iterable<String>>, Function<TypeElement,Pair<Long,List<String>>>>() {
         @Override
-        public Apply<TypeElement, Pair<Long, List<String>>> apply(final Apply<TypeElement, Iterable<String>> source) {
-            return new Function1<TypeElement, Pair<Long,List<String>>>() {
+        public Function<TypeElement, Pair<Long, List<String>>> apply(final Function<TypeElement, Iterable<String>> source) {
+            return new Function<TypeElement, Pair<Long,List<String>>>() {
                 @Override
                 public Pair<Long, List<String>> apply(TypeElement t) {
                     long start = System.nanoTime();
@@ -265,11 +264,11 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
     
     public boolean doProcess(RoundEnvironment roundEnv) {
         OPTIONS options = generatorOptions();
-        List<Apply<TypeElement,Iterable<String>>> generators = newMutableList();
+        List<Function<TypeElement,Iterable<String>>> generators = newMutableList();
         for (Generator<? super OPTIONS> g: generators()) {
             generators.add(g.ap(processingEnv, options));
         }
-        List<Apply<TypeElement, Pair<Long, List<String>>>> generatorsWithTiming = newList(map(timed, generators));
+        List<Function<TypeElement, Pair<Long, List<String>>>> generatorsWithTiming = newList(map(timed, generators));
         
         String genClassNamePat = generatedClassNamePattern();
         String genPackagePat = generatedPackagePattern();
@@ -283,13 +282,13 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         long rest = 0;
         long fileWriting = 0;
         long[] cumulativeGeneratorTimes = new long[generators.size()];
-        Pred<Element> acceptedElement = elementsToProcess(processingEnv.getMessager());
+        Predicate<Element> acceptedElement = elementsToProcess(processingEnv.getMessager());
         @SuppressWarnings("unchecked")
         List<TypeElement> elementsToProcess = newList((Iterable<TypeElement>)(Object)filter(acceptedElement, roundEnv.getRootElements()));
         if (options.onlyPublicMembers()) {
             elementsToProcess = newList(filter(publicElement, elementsToProcess));
         }
-        Apply<TypeElement, Pair<List<Long>, List<String>>> nestedDataProducer = Content.withNestedClasses.ap(options, genClassNamePat, x -> true, generatorsWithTiming);
+        Function<TypeElement, Pair<List<Long>, List<String>>> nestedDataProducer = Content.withNestedClasses.ap(options, genClassNamePat, x -> true, generatorsWithTiming);
         for (TypeElement element: elementsToProcess) {
             try {
                 long time = System.nanoTime();
@@ -351,12 +350,12 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         }
         @SuppressWarnings("rawtypes")
         @Override
-        public Class<? extends Apply> getClassForInstanceFields(boolean isFinal) {
+        public Class<? extends Function> getClassForInstanceFields(boolean isFinal) {
             return isFinal ? MetaFieldPlain.class : MetaFieldProperty.class;
         }
         @SuppressWarnings("rawtypes")
         @Override
-        public Class<? extends Apply> getPredicateClassForInstanceFields(boolean isFinal) {
+        public Class<? extends Function> getPredicateClassForInstanceFields(boolean isFinal) {
             return isFinal ? MetaFieldPredicate.class : MetaFieldPredicateProperty.class; 
         }
         @Override
@@ -377,7 +376,7 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         }
         @SuppressWarnings("rawtypes")
         @Override
-        public Class<? extends Apply> getClassForMethods(int argCount) {
+        public Class<? extends Function> getClassForMethods(int argCount) {
             switch (argCount) {
                 case 0: return MetaMethods.M0.class;
                 case 1: return MetaMethods.M1.class;
@@ -429,12 +428,12 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
         }
         @SuppressWarnings("rawtypes")
         @Override
-        public Class<? extends Apply> getPredicateClassForMethods() {
-            return (Class<? extends Apply>) MetaMethodPredicate.class; 
+        public Class<? extends Function> getPredicateClassForMethods() {
+            return (Class<? extends Function>) MetaMethodPredicate.class; 
         }
         @SuppressWarnings("rawtypes")
         @Override
-        public Class<? extends Apply> getClassForConstructors(int argCount) {
+        public Class<? extends Function> getClassForConstructors(int argCount) {
             switch (argCount) {
                 case 0: return MetaConstructors.C0.class;
                 case 1: return MetaConstructors.C1.class;

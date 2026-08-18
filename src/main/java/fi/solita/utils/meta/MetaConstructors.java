@@ -1,16 +1,16 @@
 package fi.solita.utils.meta;
 
-import fi.solita.utils.functional.*;
-import fi.solita.utils.meta.generators.Content;
+import static fi.solita.utils.functional.Functional.mkString;
+import static fi.solita.utils.functional.FunctionalA.map;
 
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-
-import static fi.solita.utils.functional.Functional.mkString;
-import static fi.solita.utils.functional.FunctionalA.map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import fi.solita.utils.functional.Function0;
 import fi.solita.utils.functional.Function1;
@@ -49,6 +49,9 @@ import fi.solita.utils.functional.Function39;
 import fi.solita.utils.functional.Function4;
 import fi.solita.utils.functional.Function40;
 import fi.solita.utils.functional.Function41;
+import fi.solita.utils.functional.Function42;
+import fi.solita.utils.functional.Function43;
+import fi.solita.utils.functional.Function44;
 import fi.solita.utils.functional.Function5;
 import fi.solita.utils.functional.Function6;
 import fi.solita.utils.functional.Function7;
@@ -89,11 +92,15 @@ import fi.solita.utils.functional.Tuple39;
 import fi.solita.utils.functional.Tuple4;
 import fi.solita.utils.functional.Tuple40;
 import fi.solita.utils.functional.Tuple41;
+import fi.solita.utils.functional.Tuple42;
+import fi.solita.utils.functional.Tuple43;
+import fi.solita.utils.functional.Tuple44;
 import fi.solita.utils.functional.Tuple5;
 import fi.solita.utils.functional.Tuple6;
 import fi.solita.utils.functional.Tuple7;
 import fi.solita.utils.functional.Tuple8;
 import fi.solita.utils.functional.Tuple9;
+import fi.solita.utils.meta.generators.Content;
 
 public abstract class MetaConstructors {
     static final <R> Constructor<R> doGetMember(Class<?> clazz, Class<?>... argClasses) {
@@ -106,7 +113,7 @@ public abstract class MetaConstructors {
             throw Content.wrap($e);
         }
     }
-    static final Apply<Class<?>,String> className = new Apply<Class<?>,String>() {
+    static final Function<Class<?>,String> className = new Function<Class<?>,String>() {
         public String apply(Class<?> source) {
             return source.getName();
         };
@@ -115,7 +122,7 @@ public abstract class MetaConstructors {
         return clazz.getSimpleName() + "(" + mkString(", ", map(className, argClasses)) + ")";
     }
     
-    public static abstract class C0<R> extends Function0<R> implements MetaConstructor<Tuple0,R> {
+    public static abstract class C0<R> extends Function0<R> implements Supplier<R>, MetaConstructor<Tuple0,R> {
         private transient Constructor<R> $r;
         private final Class<?> clazz;
         private final Class<?>[] argClasses;
@@ -139,7 +146,7 @@ public abstract class MetaConstructors {
             return doToString(clazz, argClasses);
         }
     }
-    public static abstract class C1<T1,R> extends Function1<T1,R> implements MetaConstructor<T1,R> {
+    public static abstract class C1<T1,R> extends Function1<T1,R> implements Function<T1,R>, MetaConstructor<T1,R> {
         private transient Constructor<R> $r;
         private final Class<?> clazz;
         private final Class<?>[] argClasses;
@@ -163,7 +170,7 @@ public abstract class MetaConstructors {
             return doToString(clazz, argClasses);
         }
     }
-    public static abstract class C2<T1,T2,R> extends Function2<T1,T2,R> implements MetaConstructor<Map.Entry<? extends T1,? extends T2>,R> {
+    public static abstract class C2<T1,T2,R> extends Function2<T1,T2,R> implements BiFunction<T1,T2,R>, MetaConstructor<Map.Entry<? extends T1,? extends T2>,R> {
         private transient Constructor<R> $r;
         private final Class<?> clazz;
         private final Class<?>[] argClasses;

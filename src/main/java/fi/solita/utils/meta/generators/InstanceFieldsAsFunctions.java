@@ -32,6 +32,7 @@ import static fi.solita.utils.meta.generators.Content.None;
 import static fi.solita.utils.meta.generators.Content.catchBlock;
 
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
@@ -40,11 +41,8 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.TypeKind;
 
-import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Function3;
 import fi.solita.utils.functional.Pair;
-import fi.solita.utils.functional.Pred;
 import fi.solita.utils.functional.Tuple2;
 import fi.solita.utils.meta.ForceMetadataGeneration;
 import fi.solita.utils.meta.Helpers;
@@ -55,8 +53,8 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
     
     @SuppressWarnings("rawtypes")
     public static interface Options extends GeneratorOptions {
-        Class<? extends Apply> getClassForInstanceFields(boolean isFinal);
-        Class<? extends Apply> getPredicateClassForInstanceFields(boolean isFinal);
+        Class<? extends Function> getClassForInstanceFields(boolean isFinal);
+        Class<? extends Function> getPredicateClassForInstanceFields(boolean isFinal);
         List<String> getAdditionalBodyLinesForInstanceFields();
         boolean generateMemberAccessorForFields();
         boolean generateMemberInitializerForFields();
@@ -83,7 +81,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
         return flatMap(variableElementGen.ap(options, new Helpers.EnvDependent(processingEnv)), filter(staticElements.negate()::test, elements));
     }
     
-    static final Apply<String,Pattern> toReplacePattern = new Apply<String,Pattern>() {
+    static final Function<String,Pattern> toReplacePattern = new Function<String,Pattern>() {
         @Override
         public Pattern apply(String obj) {
             return Pattern.compile("([^a-zA-Z0-9_])([?]\\s*(?:extends|super)\\s+)?" + Pattern.quote(obj.toString()) + "([^a-zA-Z0-9_])");
@@ -111,7 +109,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             Iterable<String> allTypeParams = map(typeParameter2String, enclosingElement.getTypeParameters());
             List<String> allTypeParamsWithoutConstraints = newList(map(simpleName, enclosingElement.getTypeParameters()));
             final String rett = ("." + returnType + ".");
-            List<Pair<String, String>> relevantTypeParamPairs = newList(filter(new Pred<Tuple2<String,String>>() {
+            List<Pair<String, String>> relevantTypeParamPairs = newList(filter(new Predicate<Tuple2<String,String>>() {
                 @Override
                 public boolean test(Tuple2<String,String> candidate) {
                     return rett.matches(".*[^a-zA-Z0-9_]" + Pattern.quote(candidate._2.toString()) + "[^a-zA-Z0-9_].*");
@@ -123,7 +121,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
 
             final List<String> toReplace = newList(subtract(allTypeParamsWithoutConstraints, relevantTypeParamsWithoutConstraints));
             final List<Pattern> toReplacePatterns = newList(map(toReplacePattern, toReplace));
-            Apply<String,String> doReplace = new Apply<String,String>() {
+            Function<String,String> doReplace = new Function<String,String>() {
                 @Override
                 public String apply(String candidate) {
                     for (Pattern p: toReplacePatterns) {
@@ -157,7 +155,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             String privateFundef = fieldClassImported + "<" + enclosingElementQualifiedNameImported + (usePredicate ? "" : ",Object") + ">";
             String declaration = modifiers + " " + (needsToBeFunction ? relevantTypeParamsString + " ": "") + fundef + " " + fieldName;
             String privateDeclaration = "private static final " + fieldClassImported + " $" + fieldName;
-            String setterFundef = importType(Function1.class) + "<" + (needsToBeFunction ? "Object" : returnTypeImported) + ",Void>";
+            String setterFundef = importType(Function.class) + "<" + (needsToBeFunction ? "Object" : returnTypeImported) + ",Void>";
             String implementedMethod = Predicate.class.isAssignableFrom(fieldClass) ? "boolean test" : (needsToBeFunction ? "Object" : returnTypeImported) + " apply";
 
             Iterable<String> tryBlock = isPrivate

@@ -1,11 +1,11 @@
 package fi.solita.utils.meta;
 
 import java.lang.reflect.Field;
+import java.util.function.Function;
 
 import fi.solita.utils.meta.generators.Content;
-import fi.solita.utils.functional.Function1;
 
-public abstract class MetaFieldPlain<T, R> extends Function1<T, R> implements MetaField<T, R> {
+public abstract class MetaFieldPlain<T, R> implements Function<T,R>, MetaField<T, R> {
     private transient Field $r;
     private final Class<?> clazz;
     private final String name;

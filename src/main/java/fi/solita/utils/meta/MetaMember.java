@@ -2,9 +2,8 @@ package fi.solita.utils.meta;
 
 import java.io.Serializable;
 import java.lang.reflect.AccessibleObject;
+import java.util.function.Function;
 
-import fi.solita.utils.functional.Apply;
-
-public interface MetaMember<T, R> extends Apply<T, R>, Serializable {
+public interface MetaMember<T, R> extends Function<T, R>, Serializable {
     AccessibleObject getMember();
 }

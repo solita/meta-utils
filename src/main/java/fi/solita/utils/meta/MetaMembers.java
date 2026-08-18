@@ -2,6 +2,7 @@ package fi.solita.utils.meta;
 
 import static fi.solita.utils.functional.Collections.it;
 import static fi.solita.utils.functional.Collections.newList;
+import static fi.solita.utils.functional.Functional.concatMap;
 import static fi.solita.utils.functional.Functional.find;
 import static fi.solita.utils.functional.Functional.flatMap;
 import static fi.solita.utils.functional.Functional.map;
@@ -13,9 +14,9 @@ import java.lang.reflect.Modifier;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
-import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Pred;
 import fi.solita.utils.functional.lens.Builder;
 
 public abstract class MetaMembers {
@@ -32,7 +33,7 @@ public abstract class MetaMembers {
             throw new RuntimeException(e);
         }
         
-        return newList(map(new Apply<Field,MetaNamedMember<T,?>>() {
+        return newList(map(new Function<Field,MetaNamedMember<T,?>>() {
             @SuppressWarnings("unchecked")
             @Override
             public MetaNamedMember<T,?> apply(Field t) {
@@ -45,7 +46,7 @@ public abstract class MetaMembers {
                     throw new RuntimeException(e);
                 }
             }
-        }, filter(new Pred<Field>() {
+        }, filter(new Predicate<Field>() {
             @Override
             public boolean test(Field candidate) {
                 return Modifier.isStatic(candidate.getModifiers()) && MetaMember.class.isAssignableFrom(candidate.getType());
@@ -62,7 +63,7 @@ public abstract class MetaMembers {
     }
     
     public static final <T,M extends MetaMember<T,?>> Optional<M> resolveBeanProperty(Collection<M> candidates, final PropertyDescriptor t) {
-        return find(new Pred<MetaMember<T,?>>() {
+        return find(new Predicate<MetaMember<T,?>>() {
             @Override
             public boolean test(MetaMember<T, ?> candidate) {
                 return candidate.getMember().equals(t.getReadMethod());
@@ -71,6 +72,6 @@ public abstract class MetaMembers {
     }
 
     public static final <T,M extends MetaMember<T,?>> List<M> resolveBeanProperties(final Collection<M> candidates, Class<T> beanClass) {
-        return newList(flatMap(x -> it(MetaMembers.resolveBeanProperty(candidates, x)), Builder.readableWritableBeanDescriptors(beanClass)));
+        return newList(concatMap(x -> MetaMembers.resolveBeanProperty(candidates, x), Builder.readableWritableBeanDescriptors(beanClass)));
     }
 }

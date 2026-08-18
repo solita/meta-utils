@@ -52,6 +52,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import javax.annotation.processing.ProcessingEnvironment;
@@ -62,8 +63,6 @@ import javax.lang.model.element.TypeParameterElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.TypeKind;
 
-import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Function4;
 import fi.solita.utils.functional.Functional;
 import fi.solita.utils.functional.Pair;
@@ -74,8 +73,8 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
 
     @SuppressWarnings("rawtypes")
     public static interface Options extends GeneratorOptions {
-        Class<? extends Apply> getClassForMethods(int argCount);
-        Class<? extends Apply> getPredicateClassForMethods();
+        Class<? extends Function> getClassForMethods(int argCount);
+        Class<? extends Function> getPredicateClassForMethods();
         List<String> getAdditionalBodyLinesForMethods(ExecutableElement element);
         boolean generateMemberInitializerForMethods();
         boolean generateMemberAccessorForMethods();
@@ -109,7 +108,7 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
         processedFields = filter(staticElements.negate()::test, processedFields);
       
         Iterable<List<ExecutableElement>> elementsByName = groupBy(simpleName, elements).values();
-        Function1<Entry<Integer, ExecutableElement>, Iterable<String>> singleElementTransformer = executableElementGen.ap(new Helpers.EnvDependent(processingEnv), options, newSet(map(simpleName, processedFields)));
+        Function<Entry<Integer, ExecutableElement>, Iterable<String>> singleElementTransformer = executableElementGen.ap(new Helpers.EnvDependent(processingEnv), options, newSet(map(simpleName, processedFields)));
         
         return flatMap(singleElementTransformer, flatMap(zipWithIndex, elementsByName));
     }
@@ -132,7 +131,7 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 List<? extends VariableElement> parameters = method.getParameters();
                 List<? extends TypeParameterElement> typeParameters = method.getTypeParameters();
                 
-                Apply<String, String> doReplace = typeVariableReplacer(newList(subtract(allTypeParamsWithoutConstraints, relevantTypeParamsWithoutConstraints)));
+                Function<String, String> doReplace = typeVariableReplacer(newList(subtract(allTypeParamsWithoutConstraints, relevantTypeParamsWithoutConstraints)));
                 
                 String modifiers = resolveVisibility(method) + "static final";
                 String methodName = method.getSimpleName().toString();
@@ -244,7 +243,7 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
         }
     };
     
-    public static final Function1<Iterable<ExecutableElement>, Iterable<Pair<Integer,ExecutableElement>>> zipWithIndex = new Function1<Iterable<ExecutableElement>, Iterable<Pair<Integer,ExecutableElement>>>() {
+    public static final Function<Iterable<ExecutableElement>, Iterable<Pair<Integer,ExecutableElement>>> zipWithIndex = new Function<Iterable<ExecutableElement>, Iterable<Pair<Integer,ExecutableElement>>>() {
         @Override
         public Iterable<Pair<Integer, ExecutableElement>> apply(Iterable<ExecutableElement> t) {
             return Functional.zipWithIndex(t);

@@ -35,8 +35,8 @@ import static fi.solita.utils.meta.generators.Content.reflectionInvokationArgs;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.function.Function;
 
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.ExecutableElement;
@@ -45,8 +45,6 @@ import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.TypeParameterElement;
 import javax.lang.model.element.VariableElement;
 
-import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Function3;
 import fi.solita.utils.meta.ForceMetadataGeneration;
 import fi.solita.utils.meta.Helpers;
@@ -55,7 +53,7 @@ public class ConstructorsAsFunctions extends Generator<ConstructorsAsFunctions.O
     
     public static interface Options extends GeneratorOptions {
         @SuppressWarnings("rawtypes")
-        Class<? extends Apply> getClassForConstructors(int argCount);
+        Class<? extends Function> getClassForConstructors(int argCount);
         List<String> getAdditionalBodyLinesForConstructors(ExecutableElement element);
         boolean generateMemberInitializerForConstructors();
         boolean generateMemberAccessorForConstructors();
@@ -83,7 +81,7 @@ public class ConstructorsAsFunctions extends Generator<ConstructorsAsFunctions.O
             elements = filter(privateElement.negate()::test, elements);
         }
         
-        Function1<Entry<Integer, ExecutableElement>, Iterable<String>> singleElementTransformer = constructorGen.ap(new Helpers.EnvDependent(processingEnv), options);
+        Function<Map.Entry<Integer, ExecutableElement>, Iterable<String>> singleElementTransformer = constructorGen.ap(new Helpers.EnvDependent(processingEnv), options);
         Iterable<Iterable<String>> rm = newList(map(singleElementTransformer, newList(zipWithIndex(elements))));
         return flatten(rm);
     }

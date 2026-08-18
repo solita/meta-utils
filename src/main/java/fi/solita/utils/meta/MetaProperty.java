@@ -1,7 +1,7 @@
 package fi.solita.utils.meta;
 
-import fi.solita.utils.functional.Function1;
+import java.util.function.Function;
 
 public interface MetaProperty<T,R> extends MetaField<T,R> {
-    public Function1<R,Void> setter(T $s);
+    public Function<R,Void> setter(T $s);
 }

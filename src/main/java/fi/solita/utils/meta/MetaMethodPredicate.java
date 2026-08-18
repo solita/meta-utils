@@ -1,10 +1,9 @@
 package fi.solita.utils.meta;
 
 import java.lang.reflect.Method;
+import java.util.function.Predicate;
 
-import fi.solita.utils.functional.Pred;
-
-public abstract class MetaMethodPredicate<T> implements Pred<T>, MetaMethod<T, Boolean> {
+public abstract class MetaMethodPredicate<T> implements Predicate<T>, MetaMethod<T, Boolean> {
     private transient Method $r;
     private final Class<?> clazz;
     private final String name;
@@ -26,6 +25,11 @@ public abstract class MetaMethodPredicate<T> implements Pred<T>, MetaMethod<T, B
     
     public final String getName() {
         return name;
+    }
+    
+    @Override
+    public Boolean apply(T t) {
+        return test(t);
     }
     
     @Override

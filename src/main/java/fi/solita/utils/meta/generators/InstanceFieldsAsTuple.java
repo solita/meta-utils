@@ -17,14 +17,13 @@ import static fi.solita.utils.meta.Helpers.staticElements;
 import static fi.solita.utils.meta.Helpers.typeParameter2String;
 
 import java.util.List;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.TypeElement;
 
-import fi.solita.utils.functional.Apply;
-import fi.solita.utils.functional.Function1;
 import fi.solita.utils.functional.Tuple;
 import fi.solita.utils.functional.Tuple3;
 import fi.solita.utils.meta.ForceMetadataGeneration;
@@ -39,9 +38,9 @@ public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Optio
         boolean onlyPublicMembers();
         boolean includePrivateMembers();
         @SuppressWarnings("rawtypes")
-        Class<? extends Apply> getClassForInstanceFields(boolean isFinal);
+        Class<? extends Function> getClassForInstanceFields(boolean isFinal);
         @SuppressWarnings("rawtypes")
-        Class<? extends Apply> getPredicateClassForInstanceFields(boolean isFinal);
+        Class<? extends Function> getPredicateClassForInstanceFields(boolean isFinal);
         
         String generatedPackagePattern();
         String generatedClassNamePattern();
@@ -76,7 +75,7 @@ public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Optio
         
         final EnvDependent helper = new Helpers.EnvDependent(processingEnv);
         
-        List<Tuple3<String, String, Boolean>> fieldData = newList(map(new Apply<Element,Tuple3<String,String,Boolean>>() {
+        List<Tuple3<String, String, Boolean>> fieldData = newList(map(new Function<Element,Tuple3<String,String,Boolean>>() {
             @Override
             public Tuple3<String,String,Boolean> apply(Element field) {
                 f.apply((fi.solita.utils.meta.generators.InstanceFieldsAsFunctions.Options) options, helper, field);
@@ -94,14 +93,14 @@ public class InstanceFieldsAsTuple extends Generator<InstanceFieldsAsTuple.Optio
         );
     }
     
-    static Function1<Tuple3<String,String,Boolean>,String> getInvokation = new Function1<Tuple3<String,String,Boolean>,String>() {
+    static Function<Tuple3<String,String,Boolean>,String> getInvokation = new Function<Tuple3<String,String,Boolean>,String>() {
         @Override
         public String apply(Tuple3<String, String, Boolean> source) {
             return source._1 + (source._3 ? "()" : "");
         }
     };
             
-    static Apply<Tuple3<String,String,Boolean>,String> getType = new Apply<Tuple3<String,String,Boolean>,String>() {
+    static Function<Tuple3<String,String,Boolean>,String> getType = new Function<Tuple3<String,String,Boolean>,String>() {
         @Override
         public String apply(Tuple3<String, String, Boolean> source) {
             return source._2;
