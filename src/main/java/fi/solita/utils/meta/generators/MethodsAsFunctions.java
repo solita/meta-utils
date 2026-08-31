@@ -36,6 +36,7 @@ import static fi.solita.utils.meta.Helpers.relevantTypeParams;
 import static fi.solita.utils.meta.Helpers.removeGenericPart;
 import static fi.solita.utils.meta.Helpers.replaceTypeVarWithObject;
 import static fi.solita.utils.meta.Helpers.resolveBoxedGenericType;
+import static fi.solita.utils.meta.Helpers.resolveGenericType;
 import static fi.solita.utils.meta.Helpers.resolveVisibility;
 import static fi.solita.utils.meta.Helpers.returnsVoid;
 import static fi.solita.utils.meta.Helpers.simpleName;
@@ -135,8 +136,9 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 
                 String modifiers = resolveVisibility(method) + "static final";
                 String methodName = method.getSimpleName().toString();
-                String returnType = doReplace.apply(resolveBoxedGenericType(method.getReturnType(), helper.elementUtils));
-                String returnTypeImported = importTypes(returnType);
+                String returnType = doReplace.apply(resolveGenericType(method.getReturnType(), helper.elementUtils));
+                String returnTypeBoxed = doReplace.apply(resolveBoxedGenericType(method.getReturnType(), helper.elementUtils));
+                String returnTypeImported = importTypes(returnTypeBoxed);
                 List<String> argumentTypes = newList(map(boxedQualifiedName, parameters));
                 List<? extends TypeParameterElement> enclosingElementTypeParameters = enclosingElement.getTypeParameters();
                 
@@ -170,14 +172,14 @@ public class MethodsAsFunctions extends Generator<MethodsAsFunctions.Options> {
                 
                 String returnClause = returnsVoid ? "" : "return " + (isInstanceMethod ? " $self == null ? null : " : "") + (isPrivate && !optimize ? "(" + returnTypeImported + ")" : "");
     
-                boolean usePredicate = !handleAsInstanceMethod && argCount == 1 && (returnType.equals("java.lang.Boolean") || returnType.equals("boolean"));
+                boolean usePredicate = !handleAsInstanceMethod && argCount == 1 && boolean.class.getName().equals(returnType);
                 Class<?> methodClass = usePredicate ? options.getPredicateClassForMethods() : options.getClassForMethods(argCount + (handleAsInstanceMethod ? 1 : 0));
                 
                 Iterable<String> implementedMethodArgTypes = handleAsInstanceMethod ? cons(enclosingElementGenericQualifiedName, argTypes) : argTypes;
                 Iterable<String> privateImplementedMethodArgTypes  = map(removeGenericPart.andThen(replaceTypeVarWithObject), handleAsInstanceMethod ? cons(enclosingElementQualifiedName, argTypes) : argTypes);
     
                 String implementedMethod = Predicate.class.isAssignableFrom(methodClass) ? "boolean test" : (optimize ? "Object" : returnTypeImported) + " apply";
-                String fundef = importType(methodClass) + "<" + importTypes(mkString(", ", usePredicate ? implementedMethodArgTypes : concat(implementedMethodArgTypes, newSet(returnType)))) + "> ";
+                String fundef = importType(methodClass) + "<" + importTypes(mkString(", ", usePredicate ? implementedMethodArgTypes : concat(implementedMethodArgTypes, newSet(returnTypeBoxed)))) + "> ";
                 String privateFundef = importType(methodClass) + "<" + importTypes(mkString(", ", usePredicate ? privateImplementedMethodArgTypes : concat(privateImplementedMethodArgTypes, newSet("Object")))) + "> ";
                 
                 String declaration = modifiers + " " + relevantTypeParamsString + fundef + " " + methodName + (index == 0 ? "" : index);

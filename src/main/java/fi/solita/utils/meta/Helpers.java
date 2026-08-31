@@ -103,7 +103,7 @@ public abstract class Helpers {
         return type.substring(type.indexOf('<')+1, type.lastIndexOf('>'));
     }
     
-    public static final String resolveBoxedGenericType(TypeMirror type, Elements elements) {
+    public static final String resolveGenericType(TypeMirror type, Elements elements) {
         // FIXME: any correct ways to do this?
         String typeStr = type.toString();
         Element elem;
@@ -115,7 +115,11 @@ public abstract class Helpers {
         if (elem != null && elem.getEnclosingElement() != null && elem.getEnclosingElement().getKind() != ElementKind.PACKAGE) {
             typeStr = reverse(reverse(typeStr).replaceFirst("[.]([^<>]*)$", Matcher.quoteReplacement("$") + "$1"));
         }
-        return boxed.apply(typeStr);
+        return typeStr;
+    }
+    
+    public static final String resolveBoxedGenericType(TypeMirror type, Elements elements) {
+        return boxed.apply(resolveGenericType(type, elements));
     }
     
     public static final Function<String,String> replaceTypeVarWithObject = new Function<String,String>() {

@@ -23,6 +23,7 @@ import static fi.solita.utils.meta.Helpers.privateElement;
 import static fi.solita.utils.meta.Helpers.publicElement;
 import static fi.solita.utils.meta.Helpers.qualifiedName;
 import static fi.solita.utils.meta.Helpers.resolveBoxedGenericType;
+import static fi.solita.utils.meta.Helpers.resolveGenericType;
 import static fi.solita.utils.meta.Helpers.resolveVisibility;
 import static fi.solita.utils.meta.Helpers.simpleName;
 import static fi.solita.utils.meta.Helpers.staticElements;
@@ -104,7 +105,8 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             String enclosingElementQualifiedName = qualifiedName.apply(enclosingElement);
             enclosingElementQualifiedNameImported = importTypes(enclosingElementQualifiedName);
             
-            String returnType = resolveBoxedGenericType(field.asType(), helper.elementUtils);
+            String returnType = resolveGenericType(field.asType(), helper.elementUtils);
+            String returnTypeBoxed = resolveBoxedGenericType(field.asType(), helper.elementUtils);
             
             Iterable<String> allTypeParams = map(typeParameter2String, enclosingElement.getTypeParameters());
             List<String> allTypeParamsWithoutConstraints = newList(map(simpleName, enclosingElement.getTypeParameters()));
@@ -137,7 +139,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             
             relevantTypeParamsString = isEmpty(relevantTypeParams) ? "" : "<" + mkString(", ", map(doReplace, relevantTypeParams)) + ">";
             returnType = doReplace.apply(returnType);
-            String returnTypeImported = importTypes(returnType);
+            String returnTypeImported = importTypes(returnTypeBoxed);
             
             String enclosingElementGenericQualifiedName = doReplace.apply(elementGenericQualifiedName(enclosingElement));
             String enclosingElementGenericQualifiedNameImported = importTypes(enclosingElementGenericQualifiedName);
@@ -148,7 +150,7 @@ public class InstanceFieldsAsFunctions extends Generator<InstanceFieldsAsFunctio
             
             final String returnClause = "return $self == null ? null : " + (isPrivate ? "(" + (needsToBeFunction ? "Object" : returnTypeImported) + ")" : "");
             
-            boolean usePredicate = returnType.equals(Boolean.class.getName()) || returnType.equals(boolean.class.getName());
+            boolean usePredicate = returnType.equals(boolean.class.getName());
             Class<?> fieldClass = usePredicate ? options.getPredicateClassForInstanceFields(isFinal) : options.getClassForInstanceFields(isFinal);
             String fieldClassImported = importType(fieldClass);
             fundef = fieldClassImported + "<" + enclosingElementGenericQualifiedNameImported + (usePredicate ? "" : ", " + returnTypeImported) + ">";
