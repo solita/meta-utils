@@ -1,5 +1,9 @@
 # Annotation processors to enable 1st-class-functions pre-java8
 
+## Java6?
+
+Looking for Java6 compatible version? See branch `java6`.
+
 ## Motivation
 
 * A static function is basically a function from the arguments to the return value.
