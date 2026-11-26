@@ -46,6 +46,12 @@ import fi.solita.utils.functional.Function41;
 import fi.solita.utils.functional.Function42;
 import fi.solita.utils.functional.Function43;
 import fi.solita.utils.functional.Function44;
+import fi.solita.utils.functional.Function45;
+import fi.solita.utils.functional.Function46;
+import fi.solita.utils.functional.Function47;
+import fi.solita.utils.functional.Function48;
+import fi.solita.utils.functional.Function49;
+import fi.solita.utils.functional.Function50;
 import fi.solita.utils.functional.Function5;
 import fi.solita.utils.functional.Function6;
 import fi.solita.utils.functional.Function7;
@@ -89,6 +95,12 @@ import fi.solita.utils.functional.Tuple41;
 import fi.solita.utils.functional.Tuple42;
 import fi.solita.utils.functional.Tuple43;
 import fi.solita.utils.functional.Tuple44;
+import fi.solita.utils.functional.Tuple45;
+import fi.solita.utils.functional.Tuple46;
+import fi.solita.utils.functional.Tuple47;
+import fi.solita.utils.functional.Tuple48;
+import fi.solita.utils.functional.Tuple49;
+import fi.solita.utils.functional.Tuple50;
 import fi.solita.utils.functional.Tuple5;
 import fi.solita.utils.functional.Tuple6;
 import fi.solita.utils.functional.Tuple7;
@@ -1234,6 +1246,156 @@ public abstract class MetaMethods {
         private final String name;
         private final Class<?>[] argClasses;
         public M44(Class<?> clazz, String name, Class<?>... argClasses) {
+            this.clazz = clazz;
+            this.name = name;
+            this.argClasses = argClasses;
+        }
+        @Override
+        public final Method getMember() {
+            if ($r == null) {
+                $r = doGetMember(clazz, name, argClasses);
+            }
+            return $r;
+        }
+        public final String getName() {
+            return name;
+        }
+        @Override
+        public final String toString() {
+            return doToString(clazz, name);
+        }
+    }
+    public static abstract class M45<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,R> extends Function45<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,R> implements MetaMethod<Tuple45<? extends T1,? extends T2,? extends T3,? extends T4,? extends T5,? extends T6,? extends T7,? extends T8,? extends T9,? extends T10,? extends T11,? extends T12,? extends T13,? extends T14,? extends T15,? extends T16,? extends T17,? extends T18,? extends T19,? extends T20,? extends T21,? extends T22,? extends T23,? extends T24,? extends T25,? extends T26,? extends T27,? extends T28,? extends T29,? extends T30,? extends T31,? extends T32,? extends T33,? extends T34,? extends T35,? extends T36,? extends T37,? extends T38,? extends T39,? extends T40,? extends T41,? extends T42,? extends T43,? extends T44,? extends T45>,R> {
+        private transient Method $r;
+        private final Class<?> clazz;
+        private final String name;
+        private final Class<?>[] argClasses;
+        public M45(Class<?> clazz, String name, Class<?>... argClasses) {
+            this.clazz = clazz;
+            this.name = name;
+            this.argClasses = argClasses;
+        }
+        @Override
+        public final Method getMember() {
+            if ($r == null) {
+                $r = doGetMember(clazz, name, argClasses);
+            }
+            return $r;
+        }
+        public final String getName() {
+            return name;
+        }
+        @Override
+        public final String toString() {
+            return doToString(clazz, name);
+        }
+    }
+    public static abstract class M46<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,R> extends Function46<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,R> implements MetaMethod<Tuple46<? extends T1,? extends T2,? extends T3,? extends T4,? extends T5,? extends T6,? extends T7,? extends T8,? extends T9,? extends T10,? extends T11,? extends T12,? extends T13,? extends T14,? extends T15,? extends T16,? extends T17,? extends T18,? extends T19,? extends T20,? extends T21,? extends T22,? extends T23,? extends T24,? extends T25,? extends T26,? extends T27,? extends T28,? extends T29,? extends T30,? extends T31,? extends T32,? extends T33,? extends T34,? extends T35,? extends T36,? extends T37,? extends T38,? extends T39,? extends T40,? extends T41,? extends T42,? extends T43,? extends T44,? extends T45,? extends T46>,R> {
+        private transient Method $r;
+        private final Class<?> clazz;
+        private final String name;
+        private final Class<?>[] argClasses;
+        public M46(Class<?> clazz, String name, Class<?>... argClasses) {
+            this.clazz = clazz;
+            this.name = name;
+            this.argClasses = argClasses;
+        }
+        @Override
+        public final Method getMember() {
+            if ($r == null) {
+                $r = doGetMember(clazz, name, argClasses);
+            }
+            return $r;
+        }
+        public final String getName() {
+            return name;
+        }
+        @Override
+        public final String toString() {
+            return doToString(clazz, name);
+        }
+    }
+    public static abstract class M47<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,R> extends Function47<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,R> implements MetaMethod<Tuple47<? extends T1,? extends T2,? extends T3,? extends T4,? extends T5,? extends T6,? extends T7,? extends T8,? extends T9,? extends T10,? extends T11,? extends T12,? extends T13,? extends T14,? extends T15,? extends T16,? extends T17,? extends T18,? extends T19,? extends T20,? extends T21,? extends T22,? extends T23,? extends T24,? extends T25,? extends T26,? extends T27,? extends T28,? extends T29,? extends T30,? extends T31,? extends T32,? extends T33,? extends T34,? extends T35,? extends T36,? extends T37,? extends T38,? extends T39,? extends T40,? extends T41,? extends T42,? extends T43,? extends T44,? extends T45,? extends T46,? extends T47>,R> {
+        private transient Method $r;
+        private final Class<?> clazz;
+        private final String name;
+        private final Class<?>[] argClasses;
+        public M47(Class<?> clazz, String name, Class<?>... argClasses) {
+            this.clazz = clazz;
+            this.name = name;
+            this.argClasses = argClasses;
+        }
+        @Override
+        public final Method getMember() {
+            if ($r == null) {
+                $r = doGetMember(clazz, name, argClasses);
+            }
+            return $r;
+        }
+        public final String getName() {
+            return name;
+        }
+        @Override
+        public final String toString() {
+            return doToString(clazz, name);
+        }
+    }
+    public static abstract class M48<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,R> extends Function48<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,R> implements MetaMethod<Tuple48<? extends T1,? extends T2,? extends T3,? extends T4,? extends T5,? extends T6,? extends T7,? extends T8,? extends T9,? extends T10,? extends T11,? extends T12,? extends T13,? extends T14,? extends T15,? extends T16,? extends T17,? extends T18,? extends T19,? extends T20,? extends T21,? extends T22,? extends T23,? extends T24,? extends T25,? extends T26,? extends T27,? extends T28,? extends T29,? extends T30,? extends T31,? extends T32,? extends T33,? extends T34,? extends T35,? extends T36,? extends T37,? extends T38,? extends T39,? extends T40,? extends T41,? extends T42,? extends T43,? extends T44,? extends T45,? extends T46,? extends T47,? extends T48>,R> {
+        private transient Method $r;
+        private final Class<?> clazz;
+        private final String name;
+        private final Class<?>[] argClasses;
+        public M48(Class<?> clazz, String name, Class<?>... argClasses) {
+            this.clazz = clazz;
+            this.name = name;
+            this.argClasses = argClasses;
+        }
+        @Override
+        public final Method getMember() {
+            if ($r == null) {
+                $r = doGetMember(clazz, name, argClasses);
+            }
+            return $r;
+        }
+        public final String getName() {
+            return name;
+        }
+        @Override
+        public final String toString() {
+            return doToString(clazz, name);
+        }
+    }
+    public static abstract class M49<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,R> extends Function49<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,R> implements MetaMethod<Tuple49<? extends T1,? extends T2,? extends T3,? extends T4,? extends T5,? extends T6,? extends T7,? extends T8,? extends T9,? extends T10,? extends T11,? extends T12,? extends T13,? extends T14,? extends T15,? extends T16,? extends T17,? extends T18,? extends T19,? extends T20,? extends T21,? extends T22,? extends T23,? extends T24,? extends T25,? extends T26,? extends T27,? extends T28,? extends T29,? extends T30,? extends T31,? extends T32,? extends T33,? extends T34,? extends T35,? extends T36,? extends T37,? extends T38,? extends T39,? extends T40,? extends T41,? extends T42,? extends T43,? extends T44,? extends T45,? extends T46,? extends T47,? extends T48,? extends T49>,R> {
+        private transient Method $r;
+        private final Class<?> clazz;
+        private final String name;
+        private final Class<?>[] argClasses;
+        public M49(Class<?> clazz, String name, Class<?>... argClasses) {
+            this.clazz = clazz;
+            this.name = name;
+            this.argClasses = argClasses;
+        }
+        @Override
+        public final Method getMember() {
+            if ($r == null) {
+                $r = doGetMember(clazz, name, argClasses);
+            }
+            return $r;
+        }
+        public final String getName() {
+            return name;
+        }
+        @Override
+        public final String toString() {
+            return doToString(clazz, name);
+        }
+    }
+    public static abstract class M50<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,R> extends Function50<T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,R> implements MetaMethod<Tuple50<? extends T1,? extends T2,? extends T3,? extends T4,? extends T5,? extends T6,? extends T7,? extends T8,? extends T9,? extends T10,? extends T11,? extends T12,? extends T13,? extends T14,? extends T15,? extends T16,? extends T17,? extends T18,? extends T19,? extends T20,? extends T21,? extends T22,? extends T23,? extends T24,? extends T25,? extends T26,? extends T27,? extends T28,? extends T29,? extends T30,? extends T31,? extends T32,? extends T33,? extends T34,? extends T35,? extends T36,? extends T37,? extends T38,? extends T39,? extends T40,? extends T41,? extends T42,? extends T43,? extends T44,? extends T45,? extends T46,? extends T47,? extends T48,? extends T49,? extends T50>,R> {
+        private transient Method $r;
+        private final Class<?> clazz;
+        private final String name;
+        private final Class<?>[] argClasses;
+        public M50(Class<?> clazz, String name, Class<?>... argClasses) {
             this.clazz = clazz;
             this.name = name;
             this.argClasses = argClasses;

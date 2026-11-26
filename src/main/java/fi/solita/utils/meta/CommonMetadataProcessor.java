@@ -423,6 +423,12 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                 case 42: return MetaMethods.M42.class;
                 case 43: return MetaMethods.M43.class;
                 case 44: return MetaMethods.M44.class;
+                case 45: return MetaMethods.M45.class;
+                case 46: return MetaMethods.M46.class;
+                case 47: return MetaMethods.M47.class;
+                case 48: return MetaMethods.M48.class;
+                case 49: return MetaMethods.M49.class;
+                case 50: return MetaMethods.M50.class;
             }
             throw new RuntimeException("Not implemented: F" + argCount);
         }
@@ -478,6 +484,14 @@ public class CommonMetadataProcessor<OPTIONS extends CommonMetadataProcessor.Com
                 case 40: return MetaConstructors.C40.class;
                 case 41: return MetaConstructors.C41.class;
                 case 42: return MetaConstructors.C42.class;
+                case 43: return MetaConstructors.C43.class;
+                case 44: return MetaConstructors.C44.class;
+                case 45: return MetaConstructors.C45.class;
+                case 46: return MetaConstructors.C46.class;
+                case 47: return MetaConstructors.C47.class;
+                case 48: return MetaConstructors.C48.class;
+                case 49: return MetaConstructors.C49.class;
+                case 50: return MetaConstructors.C50.class;
             }
             throw new RuntimeException("Not implemented: F" + argCount);
         }
